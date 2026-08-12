@@ -35,6 +35,10 @@ vignettes/*.pdf
 *.utf8.md
 *.knit.md
 
+# Quarto
+.quarto/
+*.quarto_ipynb
+
 # R Environment Variables
 .Renviron
 
