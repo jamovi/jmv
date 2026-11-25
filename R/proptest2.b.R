@@ -55,7 +55,7 @@ propTest2Class <- R6::R6Class(
                                         alternative=hyp, conf.level=self$options$ciWidth/100))
 
                     rBF <- private$.bf(count, total, prop=self$options$testValue,
-                                       hyp=hyp, self$options$ciWidth/100,
+                                       hyp=hyp, ciWidth=self$options$ciBayesWidth/100,
                                        a=self$options$priorA, b=self$options$priorB)
 
                     if ( ! base::inherits(r, 'try-error')) {
