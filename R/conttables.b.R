@@ -328,7 +328,7 @@ contTablesClass <- R6::R6Class(
                     test <- try(chisq.test(mat, correct=FALSE))
                     corr <- try(chisq.test(mat, correct=TRUE))
                     asso <- vcd::assocstats(mat)
-                    gamm <- vcdExtra::GKgamma(mat)
+                    gamm <- vcdExtra::GKgamma(mat, level=self$options$ciWidth/100)
                     n <- sum(mat)
 
                     if (base::inherits(test, 'try-error'))
