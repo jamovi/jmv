@@ -389,16 +389,21 @@ logRegBinClass <- if (requireNamespace('jmvcore')) R6::R6Class(
             for (i in seq_along(self$models)) {
                 pred <- ifelse(self$fitted[[i]] > self$options$cutOff, 1, 0)
                 df <- data.frame(response=factor(self$models[[i]]$y, levels=c(0,1)),
-                                 predicted=factor(pred, levels=c(0,1)))
-                class[[i]] <- stats::xtabs(~ response + predicted, data=df)
+                                 predicted=factor(pred, levels=c(0,1)),
+                                 weights=self$models[[i]]$prior.weights)
+                class[[i]] <- stats::xtabs(weights ~ response + predicted, data=df)
             }
             return(class)
+        },
+        .rocPrediction = function(i) {
+            # ROCR has no weights argument, so repeat each row by its integer weight
+            w <- self$models[[i]]$prior.weights
+            ROCR::prediction(rep(self$fitted[[i]], w), rep(self$models[[i]]$y, w))
         },
         .computeAUC = function() {
             AUC <- list()
             for (i in seq_along(self$models)) {
-                prob <- self$fitted[[i]]
-                pred <- ROCR::prediction(prob, self$models[[i]]$y)
+                pred <- private$.rocPrediction(i)
                 perf <- ROCR::performance(pred, measure = "auc")
 
                 AUC[[i]] <- unlist(perf@y.values)
@@ -1208,7 +1213,7 @@ logRegBinClass <- if (requireNamespace('jmvcore')) R6::R6Class(
                 return(FALSE)
 
             prob <- predict(self$models[[image$state]], type=c("response"))
-            pred <- ROCR::prediction(self$fitted[[image$state]], self$models[[image$state]]$y)
+            pred <- private$.rocPrediction(image$state)
             perf <- ROCR::performance(pred, measure = "tpr", x.measure = "fpr")
 
             df <- data.frame(x=unlist(perf@x.values), y=unlist(perf@y.values))
@@ -1234,8 +1239,7 @@ logRegBinClass <- if (requireNamespace('jmvcore')) R6::R6Class(
                 return(FALSE)
 
             cutOff <- self$options$cutOff
-            prob <- self$fitted[[image$state]]
-            pred <- ROCR::prediction(prob, self$models[[image$state]]$y)
+            pred <- private$.rocPrediction(image$state)
 
             perf <- ROCR::performance(pred, "sens", "spec")
 

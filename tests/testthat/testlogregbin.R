@@ -565,3 +565,34 @@ testthat::test_that("pseudo-R² and sample size count frequency weights as cases
     testthat::expect_equal(modelFit[['r2t']], 0.2425, tolerance = 1e-3)
     testthat::expect_match(results$modelFit$notes$n$note, "N=30")
 })
+
+testthat::test_that("classification and AUC count frequency weights as cases", {
+    # GIVEN 30 cases (16 no, 14 yes) stored as 6 rows with frequency weights; the
+    # fitted P(yes) is 0.172, 0.456 and 0.772 for x = 0, 1 and 2
+    data <- data.frame(
+        y = factor(c("no", "yes", "no", "yes", "no", "yes")),
+        x = c(0, 0, 1, 1, 2, 2)
+    )
+    attr(data, "jmv-weights") <- c(8, 2, 6, 4, 2, 8)
+
+    # WHEN requesting the prediction measures with a cut-off of 0.5
+    results <- jmv::logRegBin(
+        data, dep="y", covs="x", blocks=list(list("x")),
+        class=TRUE, acc=TRUE, spec=TRUE, sens=TRUE, auc=TRUE
+    )
+
+    # THEN only x = 2 is predicted yes, so no splits 14/2 and yes splits 6/8
+    classTable <- results$models[[1]]$pred$class$asDF
+    testthat::expect_equal(classTable[['neg[0]']], 14)
+    testthat::expect_equal(classTable[['pos[0]']], 2)
+    testthat::expect_equal(classTable[['neg[1]']], 6)
+    testthat::expect_equal(classTable[['pos[1]']], 8)
+
+    # AND accuracy = 22/30, specificity = 14/16, sensitivity = 8/14, and
+    # AUC = (144 concordant + 56 tied / 2) / 224 yes-no pairs
+    measures <- results$models[[1]]$pred$measures$asDF
+    testthat::expect_equal(measures[['accuracy']], 22 / 30)
+    testthat::expect_equal(measures[['spec']], 14 / 16)
+    testthat::expect_equal(measures[['sens']], 8 / 14)
+    testthat::expect_equal(measures[['auc']], 172 / 224)
+})
