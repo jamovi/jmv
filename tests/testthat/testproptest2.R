@@ -62,3 +62,18 @@ testthat::test_that('All options in the propTest2 work with counts', {
     testthat::expect_equal(c(0.197, 0.427, 0.345, 0.268), mainTable[['cilBayes']], tolerance = 1e-3)
     testthat::expect_equal(c(0.573, 0.803, 0.732, 0.655), mainTable[['ciuBayes']], tolerance = 1e-3)
 })
+
+testthat::test_that("credible interval uses the Bayesian CI width", {
+    # GIVEN 7 successes out of 10, so with a uniform prior the posterior is Beta(8, 4)
+    data <- data.frame(x = factor(c(rep("a", 7), rep("b", 3))))
+
+    # WHEN requesting an 80% credible interval alongside a 95% confidence interval
+    results <- jmv::propTest2(
+        data, vars="x", ciBayes=TRUE, ciBayesWidth=80, ci=TRUE, ciWidth=95
+    )
+
+    # THEN the credible limits are the 10% and 90% quantiles of Beta(8, 4)
+    table <- results$table$asDF
+    testthat::expect_equal(table[['cilBayes']][1], qbeta(0.1, 8, 4), tolerance = 1e-6)
+    testthat::expect_equal(table[['ciuBayes']][1], qbeta(0.9, 8, 4), tolerance = 1e-6)
+})
