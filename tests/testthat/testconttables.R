@@ -304,3 +304,23 @@ testthat::test_that("generated syntax uses the counts variable as formula LHS", 
     # THEN the counts variable appears as the formula's left-hand side
     testthat::expect_match(results$analysis$asSource(), "formula = freq ~ dose:supp", fixed=TRUE)
 })
+
+testthat::test_that("gamma confidence interval uses the chosen CI width", {
+    # GIVEN a 2x2 table with gamma = 0.6 and asymptotic SE = 0.1753
+    data <- data.frame(
+        rows = factor(c("a", "a", "b", "b")),
+        cols = factor(c("A", "B", "A", "B")),
+        counts = c(20, 10, 10, 20)
+    )
+
+    # WHEN running the analysis with a 90% CI
+    results <- jmv::contTables(
+        data=data, rows="rows", cols="cols", counts="counts", gamma=TRUE, ciWidth=90
+    )
+
+    # THEN the limits are 0.6 ± 1.645 * 0.1753 rather than the 95% limits
+    gammaTable <- results$gamma$asDF
+    testthat::expect_equal(gammaTable[['gamma']], 0.6, tolerance = 1e-3)
+    testthat::expect_equal(gammaTable[['cil']], 0.312, tolerance = 1e-3)
+    testthat::expect_equal(gammaTable[['ciu']], 0.888, tolerance = 1e-3)
+})
