@@ -322,15 +322,18 @@ logRegBinClass <- if (requireNamespace('jmvcore')) R6::R6Class(
             for (i in seq_along(self$models)) {
                 dev <- self$deviance[[i]]
                 nullDev <- self$models[[i]]$null.deviance
-                n <- length(self$models[[i]]$fitted.values)
+                # prior.weights are all 1 when no frequency weights are set
+                w <- self$models[[i]]$prior.weights
+                n <- sum(w)
 
                 r2mf <- 1 - dev/nullDev
                 r2cs <- 1 - exp(-(nullDev - dev) / n)
                 r2n <- r2cs / (1 - exp(-nullDev / n))
 
-                meanFittedProbs <- tapply(
-                    self$models[[i]]$fitted.values, self$models[[i]]$y, mean, na.rm=TRUE
-                )
+                fitted <- self$models[[i]]$fitted.values
+                y <- self$models[[i]]$y
+                meanFittedProbs <- tapply(fitted * w, y, sum, na.rm=TRUE) /
+                    tapply(w, y, sum, na.rm=TRUE)
                 r2t <- unname(diff(meanFittedProbs))
 
                 pR2[[i]] <- list(r2mf=r2mf, r2cs=r2cs, r2n=r2n, r2t=r2t)
@@ -821,7 +824,7 @@ logRegBinClass <- if (requireNamespace('jmvcore')) R6::R6Class(
                 "n",
                 jmvcore::format(
                     "Models estimated using sample size of N={n}",
-                    n=length(self$models[[1]]$fitted.values)
+                    n=sum(self$models[[1]]$prior.weights)
                 )
             )
         },
