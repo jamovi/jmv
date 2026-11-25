@@ -540,3 +540,28 @@ testthat::test_that("logRegBin rejects a dependent variable with more than two l
         ignore.case=TRUE
     )
 })
+
+testthat::test_that("pseudo-R² and sample size count frequency weights as cases", {
+    # GIVEN 30 cases (16 no, 14 yes) stored as 6 rows with frequency weights, so the
+    # null deviance is -2 * (16 * log(16/30) + 14 * log(14/30)) = 41.455
+    data <- data.frame(
+        y = factor(c("no", "yes", "no", "yes", "no", "yes")),
+        x = c(0, 0, 1, 1, 2, 2)
+    )
+    attr(data, "jmv-weights") <- c(8, 2, 6, 4, 2, 8)
+
+    # WHEN fitting the weighted model
+    results <- jmv::logRegBin(
+        data, dep="y", covs="x", blocks=list(list("x")), pseudoR2=c("r2cs", "r2n", "r2t")
+    )
+
+    # THEN the values equal those of the 30 unweighted cases, as given by
+    # performance::r2_coxsnell(), r2_nagelkerke() and r2_tjur()
+    modelFit <- results$modelFit$asDF
+    testthat::expect_equal(modelFit[['dev']], 33.703, tolerance = 1e-3)
+    testthat::expect_equal(modelFit[['r2cs']], 0.2277, tolerance = 1e-3)
+    testthat::expect_equal(modelFit[['r2n']], 0.3041, tolerance = 1e-3)
+    # Tjur's R² = mean fitted P(yes) for yes (0.596) - for no (0.354)
+    testthat::expect_equal(modelFit[['r2t']], 0.2425, tolerance = 1e-3)
+    testthat::expect_match(results$modelFit$notes$n$note, "N=30")
+})
