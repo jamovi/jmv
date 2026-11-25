@@ -283,6 +283,7 @@ items:
         - cols
         - counts
         - layers
+        - ciWidth
 
       columns:
         - name: gamma

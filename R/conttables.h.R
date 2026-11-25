@@ -658,7 +658,8 @@ contTablesResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                     "rows",
                     "cols",
                     "counts",
-                    "layers"),
+                    "layers",
+                    "ciWidth"),
                 columns=list(
                     list(
                         `name`="gamma", 
