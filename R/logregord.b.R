@@ -248,7 +248,11 @@ logRegOrdClass <- if (requireNamespace('jmvcore')) R6::R6Class(
             pR2 <- list()
             for (i in seq_len(self$nModels)) {
                 dev <- self$deviance[[i]]
-                n <- length(self$models[[i]]$fitted.values)
+                # fitted.values is an n x K matrix; frequency weights count as cases
+                if (is.null(self$weights))
+                    n <- nrow(self$models[[i]]$fitted.values)
+                else
+                    n <- sum(self$weights)
 
                 r2mf <- 1 - dev / self$nullModel$dev
                 r2cs <- 1 - exp(-(self$nullModel$dev - dev) / n)
