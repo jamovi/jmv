@@ -42,8 +42,8 @@ testthat::test_that('All options in the logRegMulti work (sunny)', {
     testthat::expect_equal(228.869, modelFitTable[['aic']], tolerance = 1e-3)
     testthat::expect_equal(249.71, modelFitTable[['bic']], tolerance = 1e-3)
     testthat::expect_equal(0.023, modelFitTable[['r2mf']], tolerance = 1e-3)
-    testthat::expect_equal(0.017, modelFitTable[['r2cs']], tolerance = 1e-3)
-    testthat::expect_equal(0.032, modelFitTable[['r2n']], tolerance = 1e-3)
+    testthat::expect_equal(0.049, modelFitTable[['r2cs']], tolerance = 1e-3)
+    testthat::expect_equal(0.055, modelFitTable[['r2n']], tolerance = 1e-3)
     testthat::expect_equal(5.034, modelFitTable[['chi']], tolerance = 1e-3)
     testthat::expect_equal(6, modelFitTable[['df']])
     testthat::expect_equal(0.539, modelFitTable[['p']], tolerance = 1e-3)
@@ -410,4 +410,44 @@ testthat::test_that("logRegMulti rejects a dependent variable with only two leve
         regexp="consider doing a binomial",
         ignore.case=TRUE
     )
+})
+
+testthat::test_that("Cox & Snell and Nagelkerke R² divide by the number of cases", {
+    # GIVEN 20 cases with outcome counts 8/6/6, so the null deviance is
+    # -2 * (8 * log(0.4) + 12 * log(0.3)) = 43.556 and the model deviance is 38.552
+    counts <- data.frame(
+        y = factor(c("a", "b", "c", "a", "b", "c")),
+        x = c(0, 0, 0, 1, 1, 1),
+        n = c(6, 3, 1, 2, 3, 5)
+    )
+    data <- counts[rep(seq_len(nrow(counts)), counts$n), c("y", "x")]
+
+    # WHEN fitting the model with one row per case
+    results <- jmv::logRegMulti(
+        data, dep="y", covs="x", blocks=list(list("x")), pseudoR2=c("r2cs", "r2n")
+    )
+
+    # THEN R²CS = 1 - exp(-(43.556 - 38.552) / 20) and R²N = R²CS / (1 - exp(-43.556 / 20))
+    modelFit <- results$modelFit$asDF
+    testthat::expect_equal(modelFit[['r2cs']], 0.2214, tolerance = 1e-3)
+    testthat::expect_equal(modelFit[['r2n']], 0.2496, tolerance = 1e-3)
+})
+
+testthat::test_that("Cox & Snell and Nagelkerke R² match between weighted and case data", {
+    # GIVEN the same 20 cases stored as 6 rows with frequency weights
+    data <- data.frame(
+        y = factor(c("a", "b", "c", "a", "b", "c")),
+        x = c(0, 0, 0, 1, 1, 1)
+    )
+    attr(data, "jmv-weights") <- c(6, 3, 1, 2, 3, 5)
+
+    # WHEN fitting the weighted model
+    results <- jmv::logRegMulti(
+        data, dep="y", covs="x", blocks=list(list("x")), pseudoR2=c("r2cs", "r2n")
+    )
+
+    # THEN n is the sum of the weights, giving the same R² as the case data
+    modelFit <- results$modelFit$asDF
+    testthat::expect_equal(modelFit[['r2cs']], 0.2214, tolerance = 1e-3)
+    testthat::expect_equal(modelFit[['r2n']], 0.2496, tolerance = 1e-3)
 })
