@@ -272,16 +272,18 @@ ttestISClass <- R6::R6Class(
                                 conf.level=confInt)
                             ), silent=TRUE)
 
-                        m1 <- res$statistic
-                        m2 <- res2$statistic
-                        mm <- res$estimate
-                        cil <- res$conf.int[1]
-                        ciu <- res$conf.int[2]
+                        if ( ! isError(res) && ! isError(res2)) {
+                            m1 <- res$statistic
+                            m2 <- res2$statistic
+                            mm <- res$estimate
+                            cil <- res$conf.int[1]
+                            ciu <- res$conf.int[2]
 
-                        if ( ! is.na(m1) && m2 < m1)
-                            res <- res2
+                            if ( ! is.na(m1) && m2 < m1)
+                                res <- res2
 
-                        biSerial <- 1 - (2 * m1 / (n[1] * n[2]))
+                            biSerial <- 1 - (2 * m1 / (n[1] * n[2]))
+                        }
                     }
 
                     if ( ! isError(res)) {
