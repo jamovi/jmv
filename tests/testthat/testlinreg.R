@@ -815,3 +815,23 @@ testthat::test_that("linReg rejects data with no rows left after missing values"
         ignore.case=TRUE
     )
 })
+
+testthat::test_that("predicted values include cases with a missing dependent variable", {
+    # GIVEN 8 cases where case 2 misses the dependent and case 4 misses the covariate
+    data <- data.frame(
+        y = c(1, NA, 3, 4, 6, 5, 8, 7),
+        x = c(1, 2, 3, NA, 5, 6, 7, 8)
+    )
+
+    # WHEN fitting the model on the 6 complete cases and computing predicted values
+    options <- jmv:::linRegOptions$new(dep="y", covs="x", blocks=list(list("x")))
+    analysis <- jmv:::linRegClass$new(options=options, data=data)
+    analysis$init()
+    analysis$run()
+
+    # THEN case 2 gets a prediction (0.294 + 0.941 * 2), case 4 is skipped,
+    # and the predictions keep the original row numbers
+    predicted <- analysis$predicted[[1]]
+    testthat::expect_equal(names(predicted), c("1", "2", "3", "5", "6", "7", "8"))
+    testthat::expect_equal(unname(predicted[["2"]]), 0.2941 + 0.9412 * 2, tolerance = 1e-3)
+})
