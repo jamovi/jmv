@@ -47,7 +47,9 @@ Imports:
     dplyr,
     magrittr,
     matrixStats,
-    Hmisc
+    Hmisc,
+    reshape2,
+    rlang
 Suggests:
     exact2x2,
     testthat  (>= 3.1.5),
