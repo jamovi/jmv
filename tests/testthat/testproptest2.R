@@ -77,3 +77,15 @@ testthat::test_that("credible interval uses the Bayesian CI width", {
     testthat::expect_equal(table[['cilBayes']][1], qbeta(0.1, 8, 4), tolerance = 1e-6)
     testthat::expect_equal(table[['ciuBayes']][1], qbeta(0.9, 8, 4), tolerance = 1e-6)
 })
+
+testthat::test_that("test value outside 0-1 is rejected with a clear message", {
+    # GIVEN a binary variable
+    data <- data.frame(x = factor(c(rep("a", 7), rep("b", 3))))
+
+    # WHEN using a test value that is not a proportion
+    # THEN the option is rejected instead of failing inside binom.test()
+    testthat::expect_error(
+        jmv::propTest2(data, vars="x", testValue=2),
+        "testValue must be between 0 and 1"
+    )
+})
