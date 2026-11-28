@@ -136,6 +136,18 @@ cfaClass <- R6::R6Class(
                 handleErrors = TRUE
             )
 
+            if (length(result$warnings) > 0) {
+                # strip lavaan's internal function name, e.g. "lavaan->lav_object_post_check(): "
+                details <- sapply(result$warnings, function(w) {
+                    trimws(gsub("[[:space:]]+", " ", sub("^lavaan->[^:]*:", "", conditionMessage(w))))
+                })
+                message <- paste0(
+                    .("The model estimation produced warnings, so the results may be unreliable:"),
+                    paste0("\n\u2022 ", details, collapse="")
+                )
+                setAnalysisNotice(self, message, name="lavaanWarning", type=jmvcore::NoticeType$WARNING)
+            }
+
             return(result$result)
         },
         .computeFitMeasures = function() {
