@@ -217,7 +217,7 @@ cfaClass <- R6::R6Class(
 
             for (i in 1:length(factors)) {
 
-                row <- list("factor"=factors[i], "est"=1, "se"='', "z"='',
+                row <- list("factor"=factors[i], "est"=0, "se"='', "z"='',
                             "p"='', "lower"='', "upper"='', "stdEst"='')
 
                 table$addRow(rowKey=i, values=row)
