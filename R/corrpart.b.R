@@ -168,6 +168,8 @@ corrPartClass <- R6::R6Class(
             flag <- self$options$flag
             type <- self$options$type
 
+            singular <- FALSE
+
             if (nVars > 1) {
                 for (i in 1:nVars) {
                     rowVarName <- vars[[i]]
@@ -190,6 +192,9 @@ corrPartClass <- R6::R6Class(
                         values[[paste0(colVarName, '[n]')]] <- result$n
 
                         matrix$setRow(rowNo=i, values)
+
+                        if (isTRUE(result$singular))
+                            singular <- TRUE
 
                         if (flag) {
                             if (is.na(result$rp))
@@ -221,6 +226,15 @@ corrPartClass <- R6::R6Class(
                         }
                     }
                 }
+            }
+
+            if (singular) {
+                matrix$setNote(
+                    'singular',
+                    .('Some variables are perfectly related to each other (for example, a control variable that is a multiple or sum of other variables), so the results may be unreliable. Consider removing redundant variables.')
+                )
+            } else {
+                matrix$setNote('singular', NULL)
             }
         },
 
@@ -259,7 +273,7 @@ corrPartClass <- R6::R6Class(
                 rdta = cbind(var1, var2, data[, controls])
 
             results <- replicate(nResR, list(r = NaN, rp = 1, rho = NaN, rhop = 1,
-                                             tau = NaN, taup = 1, n = nSubj))
+                                             tau = NaN, taup = 1, n = nSubj, singular = FALSE))
 
             suppressWarnings({
                 for (method in c('pearson', 'spearman', 'kendall')) {
@@ -272,9 +286,10 @@ corrPartClass <- R6::R6Class(
                         # (https://cran.r-project.org/web/packages/ppcor)
                         # calculate covariance matrix and invert it
                         cvx  <- cov(rdta, method = method)
-                        if (det(cvx) < .Machine$double.eps)
-                            icvx = ginv(cvx)
-                        else
+                        if (det(cvx) < .Machine$double.eps) {
+                            icvx = MASS::ginv(cvx)
+                            results['singular', ] <- TRUE
+                        } else
                             icvx = solve(cvx)
 
                         if  (method == 'pearson')

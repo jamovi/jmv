@@ -128,3 +128,23 @@ testthat::test_that('All options in the corrPart work for semipartial correlatio
     testthat::expect_equal(11, as.numeric(corTable$getCell(rowKey="var 2", "var 1[n]")$value))
     testthat::expect_equal(11, as.numeric(corTable$getCell(rowKey="var 1", "var 2[n]")$value))
 })
+
+testthat::test_that("partial correlation handles collinear control variables", {
+    # GIVEN two control variables where c2 = 2 * c1, so their covariance matrix is singular
+    data <- data.frame(
+        a = c(1, 3, 2, 5, 4, 6, 8, 7, 9, 10),
+        b = c(2, 1, 4, 3, 6, 5, 7, 9, 8, 10),
+        c1 = c(1, 1, 2, 2, 3, 3, 4, 4, 5, 6)
+    )
+    data$c2 <- 2 * data$c1
+
+    # WHEN computing the partial correlation controlling for both
+    results <- jmv::corrPart(data, vars=c("a", "b"), controls=c("c1", "c2"))
+
+    # THEN r equals the correlation of the residuals of a and b after regressing on c1
+    matrix <- results$matrix
+    testthat::expect_equal(matrix$getCell(rowKey="b", "a[r]")$value, -0.4655, tolerance = 1e-4)
+
+    # AND a note warns that some variables are perfectly related
+    testthat::expect_match(matrix$notes$singular$note, "perfectly related")
+})
