@@ -148,3 +148,30 @@ testthat::test_that("partial correlation handles collinear control variables", {
     # AND a note warns that some variables are perfectly related
     testthat::expect_match(matrix$notes$singular$note, "perfectly related")
 })
+
+testthat::test_that("one-sided p-values use the opposite tail when r goes the other way", {
+    # GIVEN two strongly negatively correlated variables
+    data <- data.frame(
+        x = c(1, 2, 3, 4, 5, 6, 7, 8),
+        y = c(8, 6, 7, 5, 3, 4, 2, 1)
+    )
+
+    # WHEN testing both one-sided hypotheses
+    args <- list(data=data, vars=c("x", "y"), controls=NULL, spearman=TRUE, kendall=TRUE)
+    pos <- do.call(jmv::corrPart, c(args, hypothesis="pos"))$matrix
+    neg <- do.call(jmv::corrPart, c(args, hypothesis="neg"))$matrix
+
+    # THEN the two p-values of each statistic add up to 1 instead of p = 1 for the wrong direction
+    for (stat in c("x[rp]", "x[rhop]", "x[taup]")) {
+        pPos <- pos$getCell(rowKey="y", stat)$value
+        pNeg <- neg$getCell(rowKey="y", stat)$value
+        testthat::expect_equal(pPos + pNeg, 1, info=stat)
+        testthat::expect_lt(pPos, 1, label=stat)
+    }
+
+    # AND Pearson's p matches the correlation matrix, which uses cor.test()
+    matrix <- jmv::corrMatrix(data, vars=c("x", "y"), hypothesis="pos")$matrix
+    testthat::expect_equal(
+        pos$getCell(rowKey="y", "x[rp]")$value, matrix$getCell(rowKey="y", "x[rp]")$value
+    )
+})
