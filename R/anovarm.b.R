@@ -1107,7 +1107,7 @@ anovaRMClass <- R6::R6Class(
             data <- cbind(data, '.SUBJECT'=1:nrow(data))
 
             dataLong <- as.list(
-                reshape2:::melt.data.frame(
+                reshape2::melt(
                     data,
                     id.vars=c(bsVars, covVars, '.SUBJECT'),
                     measure.vars=rmVars,
