@@ -736,10 +736,8 @@ cfaClass <- R6::R6Class(
                 }) # suppressWarnings
 
             } else {
-
-                warning('The path diagram requires a working version of "semplot"')
-                # Now throw error
-                require('semPlot')
+                # fails with the reason semPlot can't be loaded, without attaching it
+                loadNamespace('semPlot')
             }
 
             TRUE
