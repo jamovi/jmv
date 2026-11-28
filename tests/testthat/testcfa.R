@@ -299,3 +299,25 @@ testthat::test_that('Human readable error message is thrown when model does not 
         class = exceptions$modelError
     )
 })
+
+testthat::test_that("lavaan warnings are shown in a notice", {
+    # GIVEN only 15 cases, for which lavaan estimates negative residual variances
+    data <- lavaan::HolzingerSwineford1939[1:15, ]
+
+    # WHEN fitting a two-factor model
+    results <- jmv::cfa(
+        data,
+        factors=list(
+            list(label="visual", vars=c("x1", "x2", "x3")),
+            list(label="textual", vars=c("x4", "x5", "x6"))
+        ),
+        resCov=NULL
+    )
+
+    # THEN a notice above the results passes on lavaan's warning
+    notice <- results[[1]]
+    testthat::expect_equal(notice$name, "warningMessage")
+    content <- gsub("[[:space:]]+", " ", notice$asString())
+    testthat::expect_match(content, "results may be unreliable")
+    testthat::expect_match(content, "variances are negative")
+})
