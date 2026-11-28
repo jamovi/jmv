@@ -311,18 +311,18 @@ corrPartClass <- R6::R6Class(
                         # repeated depending on whether it is a semi-partial correlation (nResR = 2) or not (nResR = 1)
                         for (i in 1:nResR) {
                             # calculate the p-values for undirected ('corr') and directed hypotheses ('pos', 'neg')
-                            # if the correlation coefficient doesn't match the proposed direction, the value is not set and remains NA
+                            # directed hypotheses use the upper ('pos') or lower ('neg') tail of the signed statistic
                             if (hyp == 'corr') {
                                 if (method == 'kendall') {
                                     results[paste0(statNm, 'p'), i] <- 2 * pnorm(-abs(results[[statNm, i]] / sqrt(2 * (2 * (nSubj - nCtrV) + 5) / (9 * (nSubj - nCtrV) *  (nSubj - 1 - nCtrV)))))
                                 } else {
                                     results[paste0(statNm, 'p'), i] <- 2 * pt(-abs(results[[statNm, i]] * sqrt((nSubj - 2 - nCtrV) / (1 - results[[statNm, i]] ^ 2))), (nSubj - 2 - nCtrV))
                                 }
-                            } else if ((hyp == 'neg' && results[statNm, i] < 0) || (hyp == 'pos' && results[statNm, i] > 0)) {
+                            } else {
                                 if (method == 'kendall') {
-                                    results[paste0(statNm, 'p'), i] <- pnorm(-abs(results[[statNm, i]] / sqrt(2 * (2 * (nSubj - nCtrV) + 5) / (9 * (nSubj - nCtrV) *  (nSubj - 1 - nCtrV)))))
+                                    results[paste0(statNm, 'p'), i] <- pnorm(results[[statNm, i]] / sqrt(2 * (2 * (nSubj - nCtrV) + 5) / (9 * (nSubj - nCtrV) *  (nSubj - 1 - nCtrV))), lower.tail = hyp == 'neg')
                                 } else {
-                                    results[paste0(statNm, 'p'), i] <- pt(-abs(results[[statNm, i]] * sqrt((nSubj - 2 - nCtrV) / (1 - results[[statNm, i]] ^ 2))), (nSubj - 2 - nCtrV))
+                                    results[paste0(statNm, 'p'), i] <- pt(results[[statNm, i]] * sqrt((nSubj - 2 - nCtrV) / (1 - results[[statNm, i]] ^ 2)), (nSubj - 2 - nCtrV), lower.tail = hyp == 'neg')
                                 }
                             }
                         }
