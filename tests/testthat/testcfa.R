@@ -94,7 +94,8 @@ testthat::test_that('All options in the cfa work (sunny)', {
     # Test factor intercepts table
     facInterceptTable <- r$factorEst$factorIntercept$asDF
     testthat::expect_equal(c('visual 1', 'textual', 'speed'), facInterceptTable[['factor']])
-    testthat::expect_equal(c(1, 1, 1), facInterceptTable[['est']])
+    # lavaan identifies the mean structure by fixing the latent means at 0
+    testthat::expect_equal(c(0, 0, 0), facInterceptTable[['est']])
     testthat::expect_equal(c(NA, NA, NA), facInterceptTable[['se']])
 
     # Test residual covariances table
