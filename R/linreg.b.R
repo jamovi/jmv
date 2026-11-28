@@ -1531,9 +1531,8 @@ linRegClass <- R6::R6Class(
             attr(data, 'class') <- 'data.frame'
 
             if (naOmit) {
-                data <- tibble::rownames_to_column(data)
-                data <- tidyr::drop_na(data, -tidyselect::all_of(naSkip))
-                data <- tibble::column_to_rownames(data)
+                keep <- setdiff(names(data), naSkip)
+                data <- data[complete.cases(data[keep]), , drop=FALSE]
             }
 
             return(data)
