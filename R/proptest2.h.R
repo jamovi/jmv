@@ -40,6 +40,8 @@ propTest2Options <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
             private$..testValue <- jmvcore::OptionNumber$new(
                 "testValue",
                 testValue,
+                min=0,
+                max=1,
                 default=0.5)
             private$..hypothesis <- jmvcore::OptionList$new(
                 "hypothesis",
