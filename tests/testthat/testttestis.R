@@ -132,3 +132,19 @@ testthat::test_that('Rank biserial correlation can be negative', {
     testthat::expect_equal(0.2, ttestTable[['p[mann]']], tolerance = 1e-3)
     testthat::expect_equal(-0.778, ttestTable[['es[mann]']], tolerance = 1e-3)
 })
+
+testthat::test_that("Mann-Whitney U adds a footnote instead of failing when a group is empty", {
+    # GIVEN a group whose values are all missing
+    data <- data.frame(
+        y = c(1, 2, 3, NA, NA, NA),
+        g = factor(c("a", "a", "a", "b", "b", "b"))
+    )
+
+    # WHEN running the Mann-Whitney U test
+    results <- jmv::ttestIS(data, vars="y", group="g", students=FALSE, mann=TRUE)
+
+    # THEN the statistic is NaN with a footnote, and the analysis does not fail
+    table <- results$ttest
+    testthat::expect_true(is.nan(table$getCell(rowKey="y", "stat[mann]")$value))
+    testthat::expect_length(table$getCell(rowKey="y", "stat[mann]")$footnotes, 1)
+})
