@@ -474,8 +474,14 @@ pcaClass <- R6::R6Class(
         .prepareScreePlot = function() {
             image <- self$results$eigen$screePlot
 
+            # the simulated eigenvalues are only used (and plotted) for parallel analysis
+            if (self$options$nFactorMethod == "parallel")
+                simEigen <- private$.getSimEigenCI()
+            else
+                simEigen <- rep(NA, length(self$eigen))
+
             df <- list()
-            df[["eigen"]] <- c(private$.getSimEigenCI(), self$eigen)
+            df[["eigen"]] <- c(simEigen, self$eigen)
             df[["comp"]] <- factor(c(1:length(self$eigen), 1:length(self$eigen)))
             df[["type"]] <- c(rep(.("Simulations"), length(self$eigen)), rep(.("Data"), length(self$eigen)))
 

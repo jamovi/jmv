@@ -126,3 +126,16 @@ testthat::test_that('efa works old scenario', {
         fixed=TRUE
     )
 })
+
+testthat::test_that("data is only simulated for parallel analysis", {
+    # GIVEN 15 personality items
+    data <- psych::bfi[1:200, 1:15]
+
+    # WHEN extracting a fixed number of factors
+    results <- jmv::efa(data, vars=names(data), nFactorMethod="fixed", nFactors=2, screePlot=TRUE)
+
+    # THEN no simulated eigenvalues are computed, but the observed ones are still plotted
+    state <- results$eigen$screePlot$state
+    testthat::expect_true(all(is.na(state$eigen[state$type == "Simulations"])))
+    testthat::expect_false(anyNA(state$eigen[state$type == "Data"]))
+})
