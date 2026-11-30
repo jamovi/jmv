@@ -182,7 +182,7 @@ logRegMultiClass <- R6::R6Class(
 
             globalContr <- options('contrasts')$contrasts
             options('contrasts' = c('contr.treatment', 'contr.poly'))
-            on.exit(options('contrasts', substitute(globalContr)), add=TRUE)
+            on.exit(options(contrasts=globalContr), add=TRUE)
 
             models <- list()
             for (i in seq_along(formulas)) {

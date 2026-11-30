@@ -221,3 +221,21 @@ testthat::test_that('Reference level defaults to first level for faulty referenc
         testthat::expect_match(r[[1]]$content, "reference level was not found", info=param$info)
     }
 })
+
+testthat::test_that("the user's contrasts option is restored", {
+    # GIVEN a session that uses Helmert contrasts for unordered factors
+    userContrasts <- c(unordered="contr.helmert", ordered="contr.poly")
+    old <- options(contrasts=userContrasts)
+    on.exit(options(old))
+    data <- data.frame(
+        r = factor(c("a", "a", "b", "b")),
+        c = factor(c("x", "y", "x", "y")),
+        n = c(10, 4, 5, 7)
+    )
+
+    # WHEN running the analysis, which fits its models with treatment contrasts
+    jmv::logLinear(data, factors=c("r", "c"), counts="n", blocks=list(list("r", "c")))
+
+    # THEN the session's contrasts are unchanged afterwards
+    testthat::expect_equal(getOption("contrasts"), userContrasts)
+})
