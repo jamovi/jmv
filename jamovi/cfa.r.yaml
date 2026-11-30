@@ -55,7 +55,7 @@ items:
           visible: (estTest)
 
         - name: stdEst
-          title: Stand. Estimate
+          title: Std. Estimate
           type: number
           visible: (stdEst)
 
@@ -114,7 +114,7 @@ items:
               visible: (estTest)
 
             - name: stdEst
-              title: Stand. Estimate
+              title: Std. Estimate
               type: number
               visible: (stdEst)
 
@@ -165,7 +165,7 @@ items:
               visible: (estTest)
 
             - name: stdEst
-              title: Stand. Estimate
+              title: Std. Estimate
               type: number
               visible: (stdEst)
 
@@ -224,7 +224,7 @@ items:
               visible: (estTest)
 
             - name: stdEst
-              title: Stand. Estimate
+              title: Std. Estimate
               type: number
               visible: (stdEst)
 
@@ -275,7 +275,7 @@ items:
               visible: (estTest)
 
             - name: stdEst
-              title: Stand. Estimate
+              title: Std. Estimate
               type: number
               visible: (stdEst)
 
