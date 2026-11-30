@@ -69,7 +69,7 @@ items:
         - name: name[exa]
           title: ''
           type: 'text'
-          content: Log odds ratio exact
+          content: Exact log odds ratio
           visible: (exact)
           refs: exact2x2
 
