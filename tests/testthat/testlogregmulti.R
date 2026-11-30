@@ -144,12 +144,12 @@ testthat::test_that('All options in the logRegMulti work (sunny)', {
         tolerance = 1e-3
     )
     testthat::expect_equal(
-        c(0.21, 0.165, 0.237, 0.24, 0.193, 0.294, 0.193, 0.148, 0.272),
+        c(0.224, 0.182, 0.249, 0.247, 0.202, 0.299, 0.208, 0.167, 0.282),
         emmeansTable1[['lower']],
         tolerance = 1e-3
     )
     testthat::expect_equal(
-        c(0.47, 0.413, 0.505, 0.421, 0.367, 0.485, 0.448, 0.393, 0.546),
+        c(0.479, 0.426, 0.512, 0.426, 0.374, 0.489, 0.458, 0.408, 0.549),
         emmeansTable1[['upper']],
         tolerance = 1e-3
     )
@@ -174,12 +174,12 @@ testthat::test_that('All options in the logRegMulti work (sunny)', {
         tolerance = 1e-3
     )
     testthat::expect_equal(
-        c(0.211, 0.156, 0.246, 0.24, 0.193, 0.294, 0.193, 0.157, 0.263),
+        c(0.225, 0.173, 0.257, 0.247, 0.202, 0.299, 0.208, 0.175, 0.273),
         emmeansTable2[['lower']],
         tolerance = 1e-3
     )
     testthat::expect_equal(
-        c(0.47, 0.402, 0.516, 0.421, 0.367, 0.485, 0.447, 0.405, 0.535),
+        c(0.479, 0.416, 0.522, 0.426, 0.374, 0.489, 0.457, 0.42, 0.54),
         emmeansTable2[['upper']],
         tolerance = 1e-3
     )
@@ -194,10 +194,10 @@ testthat::test_that('All options in the logRegMulti work (sunny)', {
         c(0.06, 0.068, 0.069, 0.07, 0.057, 0.069), emmeansTable3[['se']], tolerance = 1e-3
     )
     testthat::expect_equal(
-        c(0.121, 0.226, 0.265, 0.284, 0.089, 0.244), emmeansTable3[['lower']], tolerance = 1e-3
+        c(0.141, 0.239, 0.275, 0.293, 0.111, 0.256), emmeansTable3[['lower']], tolerance = 1e-3
     )
     testthat::expect_equal(
-        c(0.358, 0.493, 0.537, 0.558, 0.311, 0.513), emmeansTable3[['upper']], tolerance = 1e-3
+        c(0.376, 0.5, 0.541, 0.561, 0.334, 0.519), emmeansTable3[['upper']], tolerance = 1e-3
     )
 })
 
@@ -469,7 +469,7 @@ testthat::test_that("the user's contrasts option is restored", {
     testthat::expect_equal(getOption("contrasts"), userContrasts)
 })
 
-testthat::test_that("logRegMulti marginal means CIs are z intervals", {
+testthat::test_that("logRegMulti marginal means CIs are z intervals on the logit scale", {
     # GIVEN 25 cases per group, with 2 of the 25 in group x in category b
     df <- data.frame(
         g = factor(rep(c("x", "y"), each=25)),
@@ -486,10 +486,9 @@ testthat::test_that("logRegMulti marginal means CIs are z intervals", {
     bx <- emm[emm$g == "x" & emm$y == "b", ]
 
     # THEN p = .08 and SE = sqrt(.08 * .92 / 25), and the CI is
-    # p -/+ 1.96 * SE (not t with df = the number of parameters)
-    se <- sqrt(0.08 * 0.92 / 25)
+    # plogis(qlogis(p) -/+ 1.96 * SE / (p * (1 - p))), which stays above 0
     testthat::expect_equal(bx$prob, 0.08, tolerance=1e-4)
-    testthat::expect_equal(bx$se, se, tolerance=1e-3)
-    testthat::expect_equal(bx$lower, 0.08 - qnorm(0.975) * se, tolerance=1e-3)
-    testthat::expect_equal(bx$upper, 0.08 + qnorm(0.975) * se, tolerance=1e-3)
+    testthat::expect_equal(bx$se, sqrt(0.08 * 0.92 / 25), tolerance=1e-3)
+    testthat::expect_equal(bx$lower, 0.0201, tolerance=1e-2)
+    testthat::expect_equal(bx$upper, 0.2694, tolerance=1e-2)
 })

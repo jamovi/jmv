@@ -863,10 +863,12 @@ logRegMultiClass <- R6::R6Class(
             private$emMeans <- emmTables
         },
         .emmSummary = function(mm) {
-            # emmeans uses the number of multinom parameters as t df; use z
-            # intervals instead, like confint() for the coefficients
+            # emmeans gives multinom probabilities symmetric CIs (which can
+            # leave 0-1) with t df = number of parameters; use z intervals
+            # on the logit scale instead, like confint() for the coefficients
+            mm <- emmeans::regrid(mm, transform='logit')
             d <- as.data.frame(summary(mm, type='response', level=self$options$ciWidthEmm / 100, df=Inf))
-            names(d)[match(c('asymp.LCL', 'asymp.UCL'), names(d))] <- c('lower.CL', 'upper.CL')
+            names(d)[match(c('response', 'asymp.LCL', 'asymp.UCL'), names(d))] <- c('prob', 'lower.CL', 'upper.CL')
             d
         },
 
