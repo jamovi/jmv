@@ -601,7 +601,7 @@ linRegResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                                         `format`="zto,pvalue"),
                                     list(
                                         `name`="stdEst", 
-                                        `title`="Stand. Estimate", 
+                                        `title`="Std. Estimate", 
                                         `type`="number", 
                                         `visible`="(stdEst)"),
                                     list(
