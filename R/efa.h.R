@@ -184,7 +184,12 @@ efaResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
     "efaResults",
     inherit = jmvcore::Group,
     active = list(
-        text = function() private$.items[["text"]]),
+        loadings = function() private$.items[["loadings"]],
+        factorStats = function() private$.items[["factorStats"]],
+        modelFit = function() private$.items[["modelFit"]],
+        assump = function() private$.items[["assump"]],
+        eigen = function() private$.items[["eigen"]],
+        factorScoresOV = function() private$.items[["factorScoresOV"]]),
     private = list(),
     public=list(
         initialize=function(options) {
@@ -192,17 +197,265 @@ efaResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                 options=options,
                 name="",
                 title="Exploratory Factor Analysis")
-            self$add(jmvcore::Preformatted$new(
+            self$add(jmvcore::Table$new(
                 options=options,
-                name="text",
-                title="Exploratory Factor Analysis",
+                name="loadings",
+                title="Factor Loadings",
+                rows="(vars)",
+                refs="psych",
                 clearWith=list(
                     "vars",
                     "nFactorMethod",
                     "nFactors",
                     "hideLoadings",
+                    "rotation"),
+                columns=list(
+                    list(
+                        `name`="name", 
+                        `title`="", 
+                        `type`="text", 
+                        `content`="($key)"),
+                    list(
+                        `name`="pc1", 
+                        `title`="1", 
+                        `type`="number", 
+                        `superTitle`="Factor"),
+                    list(
+                        `name`="uniq", 
+                        `title`="Uniqueness", 
+                        `type`="number"))))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(
+                    factorSummary = function() private$.items[["factorSummary"]],
+                    factorCor = function() private$.items[["factorCor"]]),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="factorStats",
+                            title="Factor Statistics")
+                        self$add(jmvcore::Table$new(
+                            options=options,
+                            name="factorSummary",
+                            title="Summary",
+                            visible="(factorSummary)",
+                            clearWith=list(
+                                "vars",
+                                "nFactorMethod",
+                                "nFactors",
+                                "rotation"),
+                            columns=list(
+                                list(
+                                    `name`="comp", 
+                                    `title`="Factor", 
+                                    `type`="text"),
+                                list(
+                                    `name`="loadings", 
+                                    `title`="SS Loadings", 
+                                    `type`="number"),
+                                list(
+                                    `name`="varProp", 
+                                    `title`="% of Variance", 
+                                    `type`="number"),
+                                list(
+                                    `name`="varCum", 
+                                    `title`="Cumulative %", 
+                                    `type`="number"))))
+                        self$add(jmvcore::Table$new(
+                            options=options,
+                            name="factorCor",
+                            title="Inter-Factor Correlations",
+                            visible="(factorCor)",
+                            clearWith=list(
+                                "vars",
+                                "nFactorMethod",
+                                "nFactors",
+                                "hideLoadings",
+                                "rotation"),
+                            columns=list(
+                                list(
+                                    `name`="comp", 
+                                    `title`="", 
+                                    `type`="text", 
+                                    `format`="narrow"),
+                                list(
+                                    `name`="pc1", 
+                                    `title`="1", 
+                                    `type`="number"))))}))$new(options=options))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(
+                    fit = function() private$.items[["fit"]]),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="modelFit",
+                            title="Model Fit")
+                        self$add(jmvcore::Table$new(
+                            options=options,
+                            name="fit",
+                            title="Model Fit Measures",
+                            rows=1,
+                            visible=FALSE,
+                            clearWith=list(
+                                "vars",
+                                "nFactorMethod",
+                                "nFactors",
+                                "rotation"),
+                            columns=list(
+                                list(
+                                    `name`="rmsea", 
+                                    `title`="RMSEA", 
+                                    `type`="number"),
+                                list(
+                                    `name`="rmseaLower", 
+                                    `title`="Lower", 
+                                    `type`="number", 
+                                    `superTitle`="RMSEA 90% CI"),
+                                list(
+                                    `name`="rmseaUpper", 
+                                    `title`="Upper", 
+                                    `type`="number", 
+                                    `superTitle`="RMSEA 90% CI"),
+                                list(
+                                    `name`="tli", 
+                                    `title`="TLI", 
+                                    `type`="number"),
+                                list(
+                                    `name`="bic", 
+                                    `title`="BIC", 
+                                    `type`="number"),
+                                list(
+                                    `name`="chi", 
+                                    `title`="\u03C7\u00B2", 
+                                    `type`="number", 
+                                    `superTitle`="Model Test"),
+                                list(
+                                    `name`="df", 
+                                    `title`="df", 
+                                    `type`="integer", 
+                                    `superTitle`="Model Test"),
+                                list(
+                                    `name`="p", 
+                                    `title`="p", 
+                                    `type`="number", 
+                                    `format`="zto,pvalue", 
+                                    `superTitle`="Model Test"))))}))$new(options=options))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(
+                    bartlett = function() private$.items[["bartlett"]],
+                    kmo = function() private$.items[["kmo"]]),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="assump",
+                            title="Assumption Checks")
+                        self$add(jmvcore::Table$new(
+                            options=options,
+                            name="bartlett",
+                            title="Bartlett's Test of Sphericity",
+                            visible="(bartlett)",
+                            rows=1,
+                            clearWith=list(
+                                "vars"),
+                            columns=list(
+                                list(
+                                    `name`="chi", 
+                                    `title`="\u03C7\u00B2", 
+                                    `type`="number"),
+                                list(
+                                    `name`="df", 
+                                    `title`="df", 
+                                    `type`="integer"),
+                                list(
+                                    `name`="p", 
+                                    `title`="p", 
+                                    `type`="number", 
+                                    `format`="zto,pvalue"))))
+                        self$add(jmvcore::Table$new(
+                            options=options,
+                            name="kmo",
+                            title="KMO Measure of Sampling Adequacy",
+                            visible="(kmo)",
+                            clearWith=list(
+                                "vars"),
+                            columns=list(
+                                list(
+                                    `name`="name", 
+                                    `title`="", 
+                                    `type`="text"),
+                                list(
+                                    `name`="msa", 
+                                    `title`="MSA", 
+                                    `type`="number", 
+                                    `format`="zto"))))}))$new(options=options))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(
+                    initEigen = function() private$.items[["initEigen"]],
+                    screePlot = function() private$.items[["screePlot"]]),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="eigen",
+                            title="Eigenvalues")
+                        self$add(jmvcore::Table$new(
+                            options=options,
+                            name="initEigen",
+                            title="Initial Eigenvalues",
+                            visible="(eigen)",
+                            clearWith=list(
+                                "vars"),
+                            columns=list(
+                                list(
+                                    `name`="comp", 
+                                    `title`="Factor", 
+                                    `type`="text"),
+                                list(
+                                    `name`="eigen", 
+                                    `title`="Eigenvalue", 
+                                    `type`="number"),
+                                list(
+                                    `name`="varProp", 
+                                    `title`="% of Variance", 
+                                    `type`="number"),
+                                list(
+                                    `name`="varCum", 
+                                    `title`="Cumulative %", 
+                                    `type`="number"))))
+                        self$add(jmvcore::Image$new(
+                            options=options,
+                            name="screePlot",
+                            title="Scree Plot",
+                            visible="(screePlot)",
+                            width=500,
+                            height=300,
+                            renderFun=".screePlot",
+                            clearWith=list(
+                                "vars",
+                                "screePlot",
+                                "nFactorMethod",
+                                "minEigen")))}))$new(options=options))
+            self$add(jmvcore::Output$new(
+                options=options,
+                name="factorScoresOV",
+                title="Factor scores",
+                initInRun=TRUE,
+                clearWith=list(
+                    "vars",
+                    "nFactorMethod",
+                    "nFactors",
                     "rotation",
-                    "factorMethod")))}))
+                    "factorScoreMethod")))}))
 
 efaBase <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
     "efaBase",
@@ -285,8 +538,22 @@ efaBase <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
 #'   method for estimating factor scores
 #' @return A results object containing:
 #' \tabular{llllll}{
-#'   \code{results$text} \tab \tab \tab \tab \tab a preformatted \cr
+#'   \code{results$loadings} \tab \tab \tab \tab \tab a table \cr
+#'   \code{results$factorStats$factorSummary} \tab \tab \tab \tab \tab a table \cr
+#'   \code{results$factorStats$factorCor} \tab \tab \tab \tab \tab a table \cr
+#'   \code{results$modelFit$fit} \tab \tab \tab \tab \tab a table \cr
+#'   \code{results$assump$bartlett} \tab \tab \tab \tab \tab a table \cr
+#'   \code{results$assump$kmo} \tab \tab \tab \tab \tab a table \cr
+#'   \code{results$eigen$initEigen} \tab \tab \tab \tab \tab a table \cr
+#'   \code{results$eigen$screePlot} \tab \tab \tab \tab \tab an image \cr
+#'   \code{results$factorScoresOV} \tab \tab \tab \tab \tab an output \cr
 #' }
+#'
+#' Tables can be converted to data frames with \code{asDF} or \code{\link{as.data.frame}}. For example:
+#'
+#' \code{results$loadings$asDF}
+#'
+#' \code{as.data.frame(results$loadings)}
 #'
 #' @export
 efa <- function(

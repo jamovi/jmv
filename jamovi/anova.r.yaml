@@ -9,7 +9,56 @@ items:
       type: Table
       description: a table of ANOVA results
 
-      columns: []
+      clearWith:
+        - dep
+        - factors
+        - covs
+        - modelTerms
+        - ss
+
+      columns:
+        - name: name
+          title: ""
+          type: text
+
+        - name: ss
+          title: Sum of Squares
+          type: number
+
+        - name: df
+          title: df
+          type: integer
+
+        - name: ms
+          title: Mean Square
+          type: number
+
+        - name: F
+          title: F
+          type: number
+
+        - name: p
+          title: p
+          type: number
+          format: zto,pvalue
+
+        - name: etaSq
+          title: η²
+          type: number
+          visible: (effectSize:eta)
+          format: zto
+
+        - name: etaSqP
+          title: η²p
+          type: number
+          visible: (effectSize:partEta)
+          format: zto
+
+        - name: omegaSq
+          title: ω²
+          type: number
+          visible: (effectSize:omega)
+          format: zto
 
     - name: model
       type: Property
@@ -23,7 +72,22 @@ items:
           title: Homogeneity of Variances Test (Levene's)
           type: Table
           description: a table of homogeneity tests
-          columns: []
+          refs: car
+          visible: (homo)
+          rows: 1
+          columns:
+            - name: F
+              type: number
+
+            - name: df1
+              type: integer
+
+            - name: df2
+              type: integer
+
+            - name: p
+              type: number
+              format: zto,pvalue
 
         - name: norm
           title: Normality Test (Shapiro-Wilk)
@@ -31,40 +95,102 @@ items:
           description: a table of normality tests
           visible: (norm)
           rows: 1
-          columns: []
+          clearWith:
+            - dep
+            - factors
+            - covs
+            - modelTerms
+          columns:
+            - name: t[sw]
+              title: ''
+              type: text
+              content: Shapiro-Wilk
+              visible: false
+
+            - name: s[sw]
+              title: Statistic
+
+            - name: p[sw]
+              title: p
+              format: zto,pvalue
 
         - name: qq
           title: Q-Q Plot
-          description: a q-q plot
+          visible: (qq)
           type: Image
+          description: a q-q plot
+          width: 450
+          height: 400
+          renderFun: .qqPlot
+          requiresData: true
+          clearWith:
+            - dep
+            - modelTerms
 
     - name: contrasts
       title: Contrasts
       type: Array
       description: an array of contrasts tables
+      visible: (contrasts)
+      clearWith:
+        - dep
+        - modelTerms
 
       template:
         title: Contrasts - $key
         type: Table
-        columns: []
+        clearWith:
+
+        columns:
+          - name: contrast
+            title: ""
+            type: text
+
+          - name: est
+            title: Estimate
+            type: number
+
+          - name: se
+            title: SE
+            type: number
+
+          - name: t
+            type: number
+
+          - name: p
+            title: p
+            type: number
+            format: zto,pvalue
 
     - name: postHoc
       title: Post Hoc Tests
       type: Array
       description: an array of post-hoc tables
+      items: (postHoc)
+      clearWith:
+        - dep
+        - modelTerms
+        - postHocEsCiWidth
+
+      refs: emmeans
 
       template:
         title: ""
         type: Table
         columns: []
+        clearWith:
+            - dep
+            - modelTerms
+            - postHocEsCiWidth
 
     - name: emm
       title: Estimated Marginal Means
       type: Array
       description: an array of the estimated marginal means plots + tables
+
+      refs: emmeans
+
       clearWith:
-        - dep
-        - blocks
         - emMeans
       template:
 
@@ -80,11 +206,10 @@ items:
               renderFun: .emmPlot
               visible: (emmPlots)
               clearWith:
-                - dep
-                - blocks
-                - refLevels
                 - ciWidthEmm
                 - emmWeights
+                - dep
+                - modelTerms
                 - emmPlotData
                 - emmPlotError
 
@@ -95,11 +220,10 @@ items:
               visible: (emmTables)
               columns: []
               clearWith:
-                - dep
-                - blocks
-                - refLevels
                 - ciWidthEmm
                 - emmWeights
+                - dep
+                - modelTerms
 
     - name: residsOV
       title: Residuals
@@ -110,4 +234,5 @@ items:
       clearWith:
         - dep
         - factors
+        - covs
         - modelTerms
