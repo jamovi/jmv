@@ -353,7 +353,7 @@ linRegClass <- R6::R6Class(
                 if ( ! private$.getIsAliased()[[i]] && length(modelTerms[[i]]) > 1 ) {
                     VIF[[i]] <- car::vif(self$models[[i]])
                 } else {
-                    VIF[[i]] <- c(VIF, list(NULL))
+                    VIF[i] <- list(NULL)
                 }
             }
 
