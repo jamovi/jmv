@@ -80,7 +80,7 @@ children:
               - name: kmo
                 type: CheckBox
           - type: Label
-            label: Factor Loadings
+            label: Component Loadings
             children:
               - name: hideLoadings
                 type: TextBox
