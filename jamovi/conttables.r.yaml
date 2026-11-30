@@ -301,7 +301,7 @@ items:
           superTitle: Confidence Intervals
 
     - name: taub
-      title: Kendall's Tau-b
+      title: Kendall's tau-b
       type: Table
       description: a table of the Kendall's tau-b test results
       visible: (taub)
@@ -314,7 +314,7 @@ items:
 
       columns:
         - name: taub
-          title: Kendall's Tau-B
+          title: Kendall's tau-b
 
         - name: t
           title: t

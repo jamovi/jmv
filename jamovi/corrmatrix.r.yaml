@@ -130,7 +130,7 @@ items:
           - name: .stat[tau]
             title: ""
             type: text
-            content: Kendall's Tau B
+            content: Kendall's tau-b
             visible: (kendall && (sig || pearson || spearman || n))
 
           - name: .name[taup]
