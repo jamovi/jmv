@@ -835,3 +835,17 @@ testthat::test_that("predicted values include cases with a missing dependent var
     testthat::expect_equal(names(predicted), c("1", "2", "3", "5", "6", "7", "8"))
     testthat::expect_equal(unname(predicted[["2"]]), 0.2941 + 0.9412 * 2, tolerance = 1e-3)
 })
+
+testthat::test_that("negative global weights are rejected with the weights variable name", {
+    # GIVEN data weighted by a variable called 'w' with one negative value
+    data <- data.frame(y = c(1, 3, 2, 5, 4, 6, 8, 7), x = 1:8)
+    attr(data, "jmv-weights") <- c(1, 1, 1, -1, 1, 1, 1, 1)
+    attr(data, "jmv-weights-name") <- "w"
+
+    # WHEN running a linear regression
+    # THEN the error names the weights variable
+    testthat::expect_error(
+        jmv::linReg(data, dep="y", covs="x", blocks=list(list("x"))),
+        "'w' contains negative values"
+    )
+})
