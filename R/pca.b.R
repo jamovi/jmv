@@ -43,13 +43,8 @@ pcaClass <- R6::R6Class(
         },
         SS = function() {
             if (is.null(private$.SS)) {
-                devnull <- '/dev/null'
-                if (Sys.info()['sysname'] == 'Windows')
-                    devnull <- 'nul'
-
-                sink(file=devnull)
-                SS <- print(private$.getPsychResult())$Vaccounted
-                sink()
+                # use the variance accounted for as psych prints it, without the console output
+                utils::capture.output(SS <- print(private$.getPsychResult())$Vaccounted)
 
                 private$.SS <- SS
             }
@@ -135,7 +130,7 @@ pcaClass <- R6::R6Class(
             method <- self$options$nFactorMethod
 
             if (method == "parallel") {
-                nFactors <- private$.parallel(data)
+                nFactors <- private$.parallel()
             } else if (method == "eigen") {
                 nFactors <- sum(self$eigen > self$options$minEigen)
 
@@ -619,7 +614,7 @@ pcaClass <- R6::R6Class(
 
             return(data)
         },
-        .parallel = function(nIter = 20) {
+        .parallel = function() {
             nFactors <- max(which(! (self$eigen > private$.getSimEigenCI(nIter = 20)))[1] - 1, 1)
 
             if (is.na(nFactors))
