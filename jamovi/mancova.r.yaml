@@ -213,6 +213,7 @@ items:
           type: Table
           visible: (boxM)
           rows: 1
+          refs: biotools
           clearWith:
             - deps
             - factors
