@@ -561,7 +561,7 @@ linRegClass <- R6::R6Class(
 
                 group <- groups[[i]]$dataSummary
 
-                if (length(modelCovs) == 1) {
+                if (length(modelCovs) < 2) {
                     mahalNote <- jmvcore::Notice$new(
                         options = self$options,
                         name = 'warningMessage',
