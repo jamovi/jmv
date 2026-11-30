@@ -629,7 +629,7 @@ logLinearClass <- R6::R6Class(
                 nLevels = length(levels(data[[jmvcore::toB64(factor)]]))
                 if (nLevels <= 1) {
                     jmvcore::reject(
-                        .("Factor '{factor}' has less than two levels. Factors must have at least two levels"),
+                        .("Factor '{factor}' has fewer than two levels. Factors must have at least two levels"),
                         code=exceptions$dataError,
                         factor=factor
                     )
