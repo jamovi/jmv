@@ -179,7 +179,7 @@ anovaOneWClass <- if (requireNamespace('jmvcore')) R6::R6Class(
                 }
 
                 if (self$options$phFlag)
-                    table$setNote('flag', '* p < .05, ** p < .01, *** p < .001')
+                    table$setNote('flag', .('* p < .05, ** p < .01, *** p < .001'))
 
             }
         },
