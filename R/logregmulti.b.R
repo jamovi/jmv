@@ -796,9 +796,7 @@ logRegMultiClass <- R6::R6Class(
                         else
                             weights <- 'cells'
 
-                        suppressMessages({
-                            emmeans::emm_options(sep = ",", parens = "a^")
-
+                        suppressMessages(withEmmOptions({
                             mm <- try(
                                 emmeans::emmeans(
                                     model, formula, cov.reduce=FUN, weights=weights, data=data
@@ -814,7 +812,7 @@ logRegMultiClass <- R6::R6Class(
                                 ),
                                 silent = TRUE
                             )
-                        })
+                        }, sep = ",", parens = "a^"))
 
                         # if (class(mm) == 'try-error')
                         #     jmvcore::reject('No variable named rank in the reference grid')

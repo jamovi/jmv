@@ -185,3 +185,19 @@ setTreatmentContrasts = function(data) {
     }
     return(data)
 }
+
+#' Evaluate an expression with emmeans options set
+#'
+#' The previous emmeans options are restored afterwards, so the analysis
+#' doesn't change them for the rest of the R session.
+#'
+#' @param expr The expression to evaluate
+#' @param ... The emmeans options, passed to `emmeans::emm_options()`
+#' @return The value of `expr`
+#' @keywords internal
+withEmmOptions = function(expr, ...) {
+    old <- options('emmeans')
+    on.exit(options(old))
+    emmeans::emm_options(...)
+    expr
+}
