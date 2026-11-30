@@ -642,7 +642,7 @@ contTablesResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                         `name`="t[cra]", 
                         `title`="", 
                         `type`="text", 
-                        `content`="Cramer's V", 
+                        `content`="Cram\u00E9r's V", 
                         `visible`="(phiCra)"),
                     list(
                         `name`="v[cra]", 
@@ -830,7 +830,7 @@ contTablesBase <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
 #' @param contCoef \code{TRUE} or \code{FALSE} (default), provide the
 #'   contingency coefficient
 #' @param phiCra \code{TRUE} or \code{FALSE} (default), provide Phi and
-#'   Cramer's V
+#'   Cramér's V
 #' @param diffProp \code{TRUE} or \code{FALSE} (default), provide the
 #'   differences in proportions (only available for 2x2 tables)
 #' @param logOdds \code{TRUE} or \code{FALSE} (default), provide the log odds

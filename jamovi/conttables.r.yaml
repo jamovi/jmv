@@ -264,7 +264,7 @@ items:
         - name: t[cra]
           title: ''
           type: text
-          content: Cramer's V
+          content: Cramér's V
           visible: (phiCra)
 
         - name: v[cra]

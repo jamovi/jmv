@@ -180,12 +180,12 @@ options:
             `TRUE` or `FALSE` (default), provide the contingency coefficient
 
     - name: phiCra
-      title: Phi and Cramer's V
+      title: Phi and Cramér's V
       type: Bool
       default: false
       description:
           R: >
-            `TRUE` or `FALSE` (default), provide Phi and Cramer's V
+            `TRUE` or `FALSE` (default), provide Phi and Cramér's V
 
     - name: diffProp
       title: Difference in proportions
