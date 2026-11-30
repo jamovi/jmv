@@ -673,11 +673,10 @@ anovaRMClass <- R6::R6Class(
 
                 formula <- as.formula(paste('~', termB64))
 
-                suppressWarnings({
+                suppressWarnings(withEmmOptions({
 
                     table$setStatus('running')
 
-                    emmeans::emm_options(sep = ",", parens = "a^")
                     referenceGrid <- emmeans::emmeans(self$model, formula, model="multivariate")
                     none <- summary(pairs(referenceGrid, adjust='none'))
                     tukey <- summary(pairs(referenceGrid, adjust='tukey'))
@@ -685,7 +684,7 @@ anovaRMClass <- R6::R6Class(
                     bonferroni <- summary(pairs(referenceGrid, adjust='bonferroni'))
                     holm <- summary(pairs(referenceGrid, adjust='holm'))
 
-                }) # suppressWarnings
+                }, sep = ",", parens = "a^")) # suppressWarnings
 
                 resultRows <- lapply(strsplit(as.character(tukey$contrast), ' - '), function(x) strsplit(x, ','))
                 tableRows <- private$.postHocRows[[term]]
@@ -835,15 +834,13 @@ anovaRMClass <- R6::R6Class(
                     else
                         weights <- 'cells'
 
-                    suppressMessages({
-                        emmeans::emm_options(sep = ",", parens = "a^")
-
+                    suppressMessages(withEmmOptions({
                         mm <- try(
                             emmeans::emmeans(self$model, formula, options=list(level=self$options$ciWidthEmm / 100),
                                              weights = weights, model = "multivariate"),
                             silent = TRUE
                         )
-                    })
+                    }, sep = ",", parens = "a^"))
 
                     d <- as.data.frame(summary(mm))
                     emmTables[[ j ]] <- d

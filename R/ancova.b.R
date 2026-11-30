@@ -443,11 +443,10 @@ ancovaClass <- R6::R6Class(
 
                 formula <- as.formula(paste('~', term))
 
-                suppressWarnings({
+                suppressWarnings(withEmmOptions({
 
                     # table$setStatus('running')
 
-                    emmeans::emm_options(sep = ",", parens = "a^")
                     referenceGrid <- emmeans::emmeans(self$model, formula)
                     none <- summary(pairs(referenceGrid, adjust='none'))
                     tukey <- summary(pairs(referenceGrid, adjust='tukey'))
@@ -466,7 +465,7 @@ ancovaClass <- R6::R6Class(
                         )
                     )
                     effSize <- effSize[match(as.character(none$contrast), as.character(effSize$contrast)), ]
-                }) # suppressWarnings
+                }, sep = ",", parens = "a^")) # suppressWarnings
 
                 resultRows <- lapply(strsplit(as.character(none$contrast), ' - '), function(x) strsplit(x, ','))
                 tableRows <- private$.postHocRows[[term]]
@@ -688,14 +687,12 @@ ancovaClass <- R6::R6Class(
                     else
                         weights <- 'cells'
 
-                    suppressMessages({
-                        emmeans::emm_options(sep = ",", parens = "a^")
-
+                    suppressMessages(withEmmOptions({
                         mm <- try(
                             emmeans::emmeans(model, formula, options=list(level=self$options$ciWidthEmm / 100), weights = weights),
                             silent = TRUE
                         )
-                    })
+                    }, sep = ",", parens = "a^"))
 
                     d <- as.data.frame(summary(mm))
                     emmTables[[ j ]] <- d
