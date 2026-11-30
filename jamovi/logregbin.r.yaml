@@ -209,42 +209,6 @@ items:
                 type: number
                 visible: (ciOR && OR)
 
-          - name: dataSummary
-            title: Data Summary
-            type: Group
-            items:
-              - name: cooks
-                title: Cook's Distance
-                type: Table
-                rows: 1
-                visible: (cooks)
-                clearWith:
-                - dep
-                - blocks
-
-                columns:
-                - name: mean
-                  title: Mean
-                  type: number
-
-                - name: median
-                  title: Median
-                  type: number
-
-                - name: sd
-                  title: SD
-                  type: number
-
-                - name: min
-                  title: Min
-                  type: number
-                  superTitle: Range
-
-                - name: max
-                  title: Max
-                  type: number
-                  superTitle: Range
-
           - name: assump
             title: Assumption Checks
             type: Group
@@ -271,33 +235,6 @@ items:
                 - name: tol
                   title: Tolerance
                   type: number
-
-            - name: boxTidwell
-              title: Box-Tidwell Test for Linearity of the Logit
-              type: Table
-              description: a table containing the results from the Box-Tidwell test
-              visible: (boxTidwell)
-              columns:
-                - name: term
-                  title: "Predictor"
-                  type: text
-
-                - name: est
-                  title: Estimate
-                  type: number
-
-                - name: se
-                  title: SE
-                  type: number
-
-                - name: z
-                  title: Z
-                  type: number
-
-                - name: p
-                  title: p
-                  type: number
-                  format: zto,pvalue
 
           - name: emm
             title: Estimated Marginal Means
