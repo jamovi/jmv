@@ -75,15 +75,7 @@ ancovaClass <- R6::R6Class(
 
             suppressWarnings({
 
-                old <- base::options()
-                on.exit(options(old))
-
-                base::options(contrasts = c("contr.sum","contr.poly"))
-
-                for (contrast in self$options$contrasts) {
-                    levels <- base::levels(data[[contrast$var]])
-                    stats::contrasts(data[[contrast$var]]) <- private$.createContrasts(levels, contrast$type)
-                }
+                data <- private$.setContrasts(data)
 
                 formula <- jmvcore::constructFormula(dep, modelTerms)
                 formula <- stats::as.formula(formula)
@@ -797,6 +789,25 @@ ancovaClass <- R6::R6Class(
         },
 
         #### Helper functions ----
+        .setContrasts=function(data) {
+            # set on the factors rather than through the global contrasts
+            # option: the chosen contrast, or else sum-to-zero coding
+            types <- list()
+            for (contrast in self$options$contrasts)
+                types[[contrast$var]] <- contrast$type
+
+            for (factor in self$options$factors) {
+                contrast <- NULL
+                if ( ! is.null(types[[factor]]))
+                    contrast <- private$.createContrasts(base::levels(data[[factor]]), types[[factor]])
+                if (is.null(contrast))
+                    contrast <- if (is.ordered(data[[factor]])) 'contr.poly' else 'contr.sum'
+
+                stats::contrasts(data[[factor]]) <- contrast
+            }
+
+            return(data)
+        },
         .createContrasts=function(levels, type) {
 
             nLevels <- length(levels)
@@ -1061,15 +1072,7 @@ ancovaClass <- R6::R6Class(
 
                 suppressWarnings({
 
-                    old <- base::options()
-                    on.exit(options(old))
-
-                    base::options(contrasts = c("contr.sum","contr.poly"))
-
-                    for (contrast in self$options$contrasts) {
-                        levels <- base::levels(data[[contrast$var]])
-                        stats::contrasts(data[[contrast$var]]) <- private$.createContrasts(levels, contrast$type)
-                    }
+                    data <- private$.setContrasts(data)
 
                     formula <- jmvcore::constructFormula(dep, modelTerms)
                     formula <- stats::as.formula(formula)
