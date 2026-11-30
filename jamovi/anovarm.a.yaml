@@ -267,7 +267,7 @@ options:
             Levene's test)
 
     - name: qq
-      title: Q-Q Plot
+      title: Q-Q plot
       type: Bool
       default: false
       description:
