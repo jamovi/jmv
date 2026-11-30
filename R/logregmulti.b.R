@@ -804,21 +804,15 @@ logRegMultiClass <- R6::R6Class(
 
                             mm <- try(
                                 emmeans::emmeans(
-                                    model, formula, cov.reduce=FUN, type='response',
-                                    options=list(level=self$options$ciWidthEmm / 100),
-                                    weights=weights, data=data
+                                    model, formula, cov.reduce=FUN, weights=weights, data=data
                                 ),
                                 silent = TRUE
                             )
 
                             emmTable[[ j ]] <- try(
-                                as.data.frame(
-                                    summary(
-                                        emmeans::emmeans(
-                                            model, formula, cov.reduce=FUN2, type='response',
-                                            options=list(level=self$options$ciWidthEmm / 100),
-                                            weights = weights, data=data
-                                        )
+                                private$.emmSummary(
+                                    emmeans::emmeans(
+                                        model, formula, cov.reduce=FUN2, weights = weights, data=data
                                     )
                                 ),
                                 silent = TRUE
@@ -828,7 +822,7 @@ logRegMultiClass <- R6::R6Class(
                         # if (class(mm) == 'try-error')
                         #     jmvcore::reject('No variable named rank in the reference grid')
 
-                        d <- as.data.frame(summary(mm))
+                        d <- private$.emmSummary(mm)
 
                         for (k in 1:4) {
                             if ( ! is.na(termB64[k])) {
@@ -868,6 +862,14 @@ logRegMultiClass <- R6::R6Class(
 
             private$emMeans <- emmTables
         },
+        .emmSummary = function(mm) {
+            # emmeans uses the number of multinom parameters as t df; use z
+            # intervals instead, like confint() for the coefficients
+            d <- as.data.frame(summary(mm, type='response', level=self$options$ciWidthEmm / 100, df=Inf))
+            names(d)[match(c('asymp.LCL', 'asymp.UCL'), names(d))] <- c('lower.CL', 'upper.CL')
+            d
+        },
+
         .emmPlot = function(image, ggtheme, theme, ...) {
             if (is.null(image$state))
                 return(FALSE)
