@@ -458,14 +458,18 @@ ancovaClass <- R6::R6Class(
                     scheffe <- summary(pairs(referenceGrid, adjust='scheffe'))
                     bonferroni <- summary(pairs(referenceGrid, adjust='bonferroni'))
                     holm <- summary(pairs(referenceGrid, adjust='holm'))
+                    # eff_size() fails on grids with non-estimable (empty) cells,
+                    # so use the estimable cells and match the contrasts by label
+                    estimable <- which( ! is.na(summary(referenceGrid)$emmean))
                     effSize <- as.data.frame(
                         emmeans::eff_size(
-                            referenceGrid,
+                            referenceGrid[estimable],
                             sigma=sigma(self$model),
                             edf=self$model$df.residual,
                             level=self$options$postHocEsCiWidth/100
                         )
                     )
+                    effSize <- effSize[match(as.character(none$contrast), as.character(effSize$contrast)), ]
                 }) # suppressWarnings
 
                 resultRows <- lapply(strsplit(as.character(none$contrast), ' - '), function(x) strsplit(x, ','))
