@@ -225,8 +225,7 @@ anovaNPClass <- R6::R6Class(
     )
 )
 
-# the following is borrowed from NSM3
-# we should talk to them and cite them somehow, send them a pizza
+# the following is borrowed from NSM3, cited in the comparisons table
 
 #' @importFrom stats complete.cases
 pSDCFlig<-function(x,g=NA,method=NA,n.mc=10000,n.g){

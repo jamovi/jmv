@@ -145,4 +145,27 @@
         `year`=2015, 
         `title`="ppcor: Partial and Semi-Partial (Part) Correlation", 
         `publisher`="[R package]. Retrieved from https://cran.r-project.org/package=ppcor", 
-        `url`="https://cran.r-project.org/package=ppcor"))
+        `url`="https://cran.r-project.org/package=ppcor"), 
+    `NSM3`=list(
+        `type`="software", 
+        `author`="Schneider, G., Chicken, E., & Becvarik, R.", 
+        `year`=2026, 
+        `title`="NSM3: Functions and Datasets to Accompany Hollander, Wolfe, and Chicken - Nonparametric Statistical Methods, Third Edition", 
+        `publisher`="[R package]. Retrieved from https://cran.r-project.org/package=NSM3", 
+        `url`="https://cran.r-project.org/package=NSM3"), 
+    `biotools`=list(
+        `type`="software", 
+        `author`="da Silva, A. R.", 
+        `year`=2025, 
+        `title`="biotools: Tools for Biometry and Applied Statistics in Agricultural Science", 
+        `publisher`="[R package]. Retrieved from https://cran.r-project.org/package=biotools", 
+        `url`="https://cran.r-project.org/package=biotools"), 
+    `Dunn1964`=list(
+        `type`="article", 
+        `author`="Dunn, O. J.", 
+        `year`=1964, 
+        `title`="Multiple comparisons using rank sums", 
+        `publisher`="Technometrics", 
+        `volume`=6, 
+        `pages`="241-252", 
+        `url`="https://doi.org/10.1080/00401706.1964.10490181"))
