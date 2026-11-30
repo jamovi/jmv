@@ -444,7 +444,7 @@ descriptivesClass <- R6::R6Class(
             if (any(na.omit(weights) < 0)) {
                 jmvcore::reject(
                     .("'{var}' contains negative values. Negative weights are not permitted."),
-                    var=weights
+                    var=attr(self$data, "jmv-weights-name")
                 )
             }
 
