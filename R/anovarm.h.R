@@ -927,7 +927,7 @@ anovaRMBase <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
 #' @param postHoc a list of character vectors describing the post-hoc tests
 #'   that need to be computed
 #' @param postHocCorr one or more of \code{'none'}, \code{'tukey'} (default),
-#'   \code{'scheffe'}, \code{'bonf'}, or \code{'holm'}; use no, Tukey, Scheffe,
+#'   \code{'scheffe'}, \code{'bonf'}, or \code{'holm'}; use no, Tukey, Scheffé,
 #'   Bonferroni and Holm post-hoc corrections, respectively
 #' @param emMeans a list of lists specifying the variables for which the
 #'   estimated marginal means need to be calculate. Supports up to three
