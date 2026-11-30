@@ -356,7 +356,7 @@ items:
               visible: (fitMeasures:bic)
 
     - name: modelPerformance
-      title: Post-Hoc Model Performance
+      title: Post Hoc Model Performance
       type: Group
       items:
         - name: corRes
