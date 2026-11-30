@@ -438,10 +438,10 @@ pcaClass <- R6::R6Class(
                 measureTypes <- rep("continuous", self$nFactors)
 
                 if (private$analysis == 'pca') {
-                    titles <- paste(.("Score Component"), keys)
-                    descriptions <- paste(.("Score for component"), keys)
+                    titles <- jmvcore::format(.("Score Component {n}"), n=keys)
+                    descriptions <- jmvcore::format(.("Score for component {n}"), n=keys)
                 } else {
-                    titles <- paste(.("Score Factor"), keys)
+                    titles <- jmvcore::format(.("Score Factor {n}"), n=keys)
                     descriptions <- character(length(keys))
                     for (i in keys) {
                         descriptions[i] = jmvcore::format(
