@@ -75,3 +75,18 @@ testthat::test_that("ancova doesn't depend on or change the global contrasts opt
     testthat::expect_equal(getOption("contrasts"), c("contr.treatment", "contr.poly"))
     testthat::expect_equal(getOption("digits"), 5)
 })
+
+testthat::test_that("ancova leaves the emmeans options as they were", {
+    # GIVEN no emmeans options set
+    old <- options(emmeans=NULL)
+    on.exit(options(old))
+
+    # WHEN running post hoc tests and marginal means
+    jmv::ancova(
+        data=ToothGrowth, dep="len", factors="supp",
+        postHoc=~supp, emMeans=~supp, emmTables=TRUE
+    )
+
+    # THEN the emmeans options are still unset
+    testthat::expect_null(getOption("emmeans"))
+})

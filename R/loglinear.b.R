@@ -477,14 +477,12 @@ logLinearClass <- R6::R6Class(
                         else
                             weights <- 'cells'
 
-                        suppressMessages({
-                            emmeans::emm_options(sep = ",", parens = "a^")
-
+                        suppressMessages(withEmmOptions({
                             mm <- try(
                                 emmeans::emmeans(model, formula, type='response', options=list(level=self$options$ciWidthEmm / 100), weights = weights, data=data),
                                 silent = TRUE
                             )
-                        })
+                        }, sep = ",", parens = "a^"))
 
                         d <- as.data.frame(summary(mm))
                         emmTable[[ j ]] <- d
