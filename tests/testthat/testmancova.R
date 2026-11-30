@@ -180,3 +180,21 @@ testthat::test_that('Provide error message if residual degrees of freedom are eq
         "Not enough degrees of freedom to estimate all the model effects"
     )
 })
+
+testthat::test_that("Box's M keeps cells apart whose level names run together", {
+    # GIVEN a 2 x 2 design with levels "1" and "11", where pasting the levels
+    # of cells (1, 11) and (11, 1) would give the same "111"
+    set.seed(2)
+    data <- expand.grid(f1=c("1", "11"), f2=c("1", "11"))[rep(1:4, each=8), ]
+    data$y1 <- rnorm(32) + (data$f1 == "11") * (data$f2 == "1") * 3
+    data$y2 <- rnorm(32)
+
+    # WHEN computing Box's M
+    results <- jmv::mancova(data, deps=c("y1", "y2"), factors=c("f1", "f2"), boxM=TRUE)
+
+    # THEN all 4 cells are used: df = (4 - 1) * 2 * 3 / 2 = 9, matching heplots::boxM()
+    boxM <- results$assump$boxM$asDF
+    testthat::expect_equal(boxM$df, 9)
+    testthat::expect_equal(boxM$chi, 5.410, tolerance = 1e-3)
+    testthat::expect_equal(boxM$p, 0.797, tolerance = 1e-3)
+})
