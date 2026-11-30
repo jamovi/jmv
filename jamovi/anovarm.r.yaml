@@ -9,11 +9,8 @@ items:
       type: Table
       refs: afex
       clearWith:
-        - dependent
         - ss
         - rmCells
-        - rmcModelTerms
-        - bscModelTerms
         - bs
         - rm
         - cov
@@ -211,11 +208,8 @@ items:
       title: Between Subjects Effects
       type: Table
       clearWith:
-        - dependent
         - ss
         - rmCells
-        - rmcModelTerms
-        - bscModelTerms
         - bs
         - rm
         - cov
@@ -282,11 +276,8 @@ items:
             type: Table
             visible: (spherTests)
             clearWith:
-                - dependent
                 - ss
                 - rmCells
-                - rmcModelTerms
-                - bscModelTerms
                 - bs
                 - rm
                 - cov
@@ -346,11 +337,8 @@ items:
             height: 400
             renderFun: .qqPlot
             clearWith:
-                - dependent
                 - ss
                 - rmCells
-                - rmcModelTerms
-                - bscModelTerms
                 - bs
                 - rm
                 - cov
@@ -401,11 +389,8 @@ items:
         type: Table
         columns: []
         clearWith:
-            - dependent
             - ss
             - rmCells
-            - rmcModelTerms
-            - bscModelTerms
             - bs
             - rm
             - cov
@@ -438,8 +423,6 @@ items:
                 - ciWidthEmm
                 - emmWeights
                 - rmCells
-                - rmcModelTerms
-                - bscModelTerms
                 - bs
                 - rm
                 - cov
@@ -459,8 +442,6 @@ items:
                 - ciWidthEmm
                 - emmWeights
                 - rmCells
-                - rmcModelTerms
-                - bscModelTerms
                 - bs
                 - rm
                 - cov
@@ -474,8 +455,8 @@ items:
       visible: (groupSumm)
 
       clearWith:
-        - dep
-        - factors
+        - bs
+        - rmCells
         - cov
 
       columns:
