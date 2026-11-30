@@ -109,13 +109,6 @@
         `title`="lavaan: Latent Variable Analysis", 
         `publisher`="[R package]. Retrieved from https://cran.r-project.org/package=lavaan", 
         `url`="https://cran.r-project.org/package=lavaan"), 
-    `semPlot`=list(
-        `type`="software", 
-        `author`="Epskamp, S.", 
-        `year`=2026, 
-        `title`="semPlot: Path Diagrams and Visual Analysis of Various SEM Packages' Output", 
-        `publisher`="[R package]. Retrieved from https://cran.r-project.org/package=semPlot", 
-        `url`="https://cran.r-project.org/package=semPlot"), 
     `Kerby2014`=list(
         `type`="article", 
         `author`="Kerby, D. S.", 
