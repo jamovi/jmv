@@ -422,3 +422,25 @@ testthat::test_that("ANOVA rejects factors containing levels with no observation
         "Factor 'dose' contains levels with no observations: '1'"
     )
 })
+
+testthat::test_that("post hoc tests work with an empty interaction cell", {
+    # GIVEN a 2 x 2 design where cell a2:b2 has no observations
+    # and each other cell has a mean of 2, 5 or 8 with a residual SD of 1
+    data <- data.frame(
+        a = factor(c("a1", "a1", "a1", "a2", "a2", "a2", "a1", "a1", "a1"), levels=c("a1", "a2")),
+        b = factor(c("b1", "b1", "b1", "b1", "b1", "b1", "b2", "b2", "b2"), levels=c("b1", "b2")),
+        y = c(1, 3, 2, 5, 4, 6, 8, 7, 9)
+    )
+
+    # WHEN requesting post hoc tests with Cohen's d on the interaction
+    results <- jmv::ANOVA(
+        data, dep="y", factors=c("a", "b"),
+        postHoc=list(c("a", "b")), postHocES="d"
+    )
+
+    # THEN the estimable comparison a1:b1 vs a2:b1 has a mean difference of -3 and d = -3 / 1
+    table <- results$postHoc[[1]]$asDF
+    row <- table[table$a1 == "a1" & table$b1 == "b1" & table$a2 == "a2" & table$b2 == "b1", ]
+    testthat::expect_equal(row$md, -3)
+    testthat::expect_equal(row$d, -3)
+})
