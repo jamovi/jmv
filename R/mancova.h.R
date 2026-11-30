@@ -334,6 +334,7 @@ mancovaResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                             title="Box's Homogeneity of Covariance Matrices Test",
                             visible="(boxM)",
                             rows=1,
+                            refs="biotools",
                             clearWith=list(
                                 "deps",
                                 "factors"),
