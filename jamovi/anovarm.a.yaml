@@ -339,7 +339,7 @@ options:
           - name: tukey
             title: Tukey
           - name: scheffe
-            title: Scheffe
+            title: Scheffé
           - name: bonf
             title: Bonferroni
           - name: holm
@@ -351,7 +351,7 @@ options:
             the post-hoc multiple comparisons corrections to use.
           R: >
             one or more of `'none'`, `'tukey'` (default), `'scheffe'`,
-            `'bonf'`, or `'holm'`; use no, Tukey, Scheffe, Bonferroni and
+            `'bonf'`, or `'holm'`; use no, Tukey, Scheffé, Bonferroni and
             Holm post-hoc corrections, respectively
 
     - name: emMeans
