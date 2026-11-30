@@ -611,7 +611,7 @@ contTablesClass <- R6::R6Class(
 
             # For post-hoc tests
             if (self$options$get('resA'))
-                postHoc$setNote('notetodeviance', .('Deviance residuals are adjusted residuals from a Poisson GLM.'), init=FALSE)
+                postHoc$setNote('notetodeviance', .('Deviance residuals are from a Poisson GLM of the counts, assuming independence.'), init=FALSE)
 
             # Add layer columns on top (if any)
             reversed <- rev(layerNames)
