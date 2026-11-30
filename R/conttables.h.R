@@ -653,7 +653,7 @@ contTablesResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                 name="gamma",
                 title="Gamma",
                 visible="(gamma)",
-                refs="vcdExtra",
+                refs="GoodmanKruskal1954",
                 clearWith=list(
                     "rows",
                     "cols",

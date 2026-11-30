@@ -328,7 +328,7 @@ contTablesClass <- R6::R6Class(
                     test <- try(chisq.test(mat, correct=FALSE))
                     corr <- try(chisq.test(mat, correct=TRUE))
                     asso <- vcd::assocstats(mat)
-                    gamm <- vcdExtra::GKgamma(mat, level=self$options$ciWidth/100)
+                    gamm <- private$.gkGamma(mat, level=self$options$ciWidth/100)
                     n <- sum(mat)
 
                     if (base::inherits(test, 'try-error'))
@@ -525,9 +525,9 @@ contTablesClass <- R6::R6Class(
 
                 values <- list(
                     gamma=gamm$gamma,
-                    se=gamm$sigma,
-                    cil=gamm$CI[1],
-                    ciu=gamm$CI[2])
+                    se=gamm$se,
+                    cil=gamm$ci[1],
+                    ciu=gamm$ci[2])
                 gamma$setRow(rowNo=othRowNo, values=values)
 
                 if (self$options$taub) {
@@ -1136,6 +1136,31 @@ contTablesClass <- R6::R6Class(
             return(list(dp=dp, lower=lower, upper=upper,
                         p.value=prtest$p.value, statistic=prtest$statistic))
 
+        },
+        # Goodman and Kruskal's gamma, with its asymptotic SE (not assuming
+        # the null hypothesis, as in SPSS) and CI, clipped to [-1, 1]
+        .gkGamma = function(mat, level) {
+            rows <- row(mat)
+            cols <- col(mat)
+
+            # for each cell, the counts in the cells concordant / discordant with it
+            conc <- disc <- numeric(length(mat))
+            for (k in seq_along(mat)) {
+                i <- rows[k]
+                j <- cols[k]
+                conc[k] <- sum(mat[(rows < i & cols < j) | (rows > i & cols > j)])
+                disc[k] <- sum(mat[(rows < i & cols > j) | (rows > i & cols < j)])
+            }
+
+            # concordant and discordant pairs, each counted twice
+            P <- sum(mat * conc)
+            Q <- sum(mat * disc)
+
+            gamma <- (P - Q) / (P + Q)
+            se <- sqrt(sum(mat * (4 * (Q * conc - P * disc) / (P + Q)^2)^2))
+            ci <- gamma + c(-1, 1) * qnorm(1 - (1 - level) / 2) * se
+
+            list(gamma=gamma, se=se, ci=c(max(ci[1], -1), min(ci[2], 1)))
         },
         .relativeRisk = function(mat) {
 

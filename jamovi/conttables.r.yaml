@@ -276,7 +276,7 @@ items:
       type: Table
       description: a table of the gamma test results
       visible: (gamma)
-      refs: vcdExtra
+      refs: GoodmanKruskal1954
 
       clearWith:
         - rows
