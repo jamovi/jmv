@@ -517,7 +517,7 @@ ancovaClass <- R6::R6Class(
                         table$setRow(rowNo=i, values=list(
                             md=NaN, se='', df='', t='',
                             pnone='', ptukey='', pscheffe='', pbonferroni='', pholm='',
-                            es=''))
+                            d='', dlower='', dupper=''))
                     }
                 }
 
