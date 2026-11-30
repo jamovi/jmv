@@ -60,9 +60,6 @@ logLinearClass <- R6::R6Class(
 
             formulas <- private$.formulas()
 
-            globalContr <- options('contrasts')$contrasts
-            options('contrasts' = c('contr.treatment', 'contr.poly'))
-            on.exit(options(contrasts=globalContr), add=TRUE)
 
             suppressWarnings({
                 suppressMessages({
@@ -675,6 +672,7 @@ logLinearClass <- R6::R6Class(
             attr(data, 'row.names') <- seq_len(length(data[[1]]))
             attr(data, 'class') <- 'data.frame'
             data <- jmvcore::naOmit(data)
+            data <- setTreatmentContrasts(data)
 
             return(data)
         },
