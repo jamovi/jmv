@@ -492,3 +492,23 @@ testthat::test_that("logRegMulti marginal means CIs are z intervals on the logit
     testthat::expect_equal(bx$lower, 0.0201, tolerance=1e-2)
     testthat::expect_equal(bx$upper, 0.2694, tolerance=1e-2)
 })
+
+testthat::test_that("logRegMulti doesn't depend on or change the global contrasts option", {
+    # GIVEN a factor predictor of a three-level outcome
+    df <- data.frame(
+        g = factor(rep(c("x", "y", "z"), each=6)),
+        y = factor(rep(c("a", "b", "c", "a", "a", "b"), 3))
+    )
+    df$y[c(7, 14)] <- "c"
+    run <- function() jmv::logRegMulti(data=df, dep="y", factors="g", blocks=list(list("g")))$models[[1]]$coef$asDF
+
+    # WHEN it runs with the default and with sum-to-zero global contrasts
+    default <- run()
+    old <- options(contrasts=c("contr.sum", "contr.poly"))
+    on.exit(options(old))
+    sum <- run()
+
+    # THEN the coefficients are the same, and the option is left as it was
+    testthat::expect_equal(sum, default)
+    testthat::expect_equal(getOption("contrasts"), c("contr.sum", "contr.poly"))
+})

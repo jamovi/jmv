@@ -240,6 +240,26 @@ testthat::test_that("the user's contrasts option is restored", {
     testthat::expect_equal(getOption("contrasts"), userContrasts)
 })
 
+testthat::test_that("logLinear doesn't depend on or change the global contrasts option", {
+    # GIVEN counts for a 2 x 3 table
+    df <- data.frame(
+        a = factor(rep(c("p", "q"), 3)),
+        b = factor(rep(c("x", "y", "z"), each=2)),
+        n = c(10, 4, 6, 8, 3, 12)
+    )
+    run <- function() jmv::logLinear(data=df, factors=c("a", "b"), counts="n", blocks=list(list("a", "b")))$models[[1]]$coef$asDF
+
+    # WHEN it runs with the default and with sum-to-zero global contrasts
+    default <- run()
+    old <- options(contrasts=c("contr.sum", "contr.poly"))
+    on.exit(options(old))
+    sum <- run()
+
+    # THEN the coefficients are the same, and the option is left as it was
+    testthat::expect_equal(sum, default)
+    testthat::expect_equal(getOption("contrasts"), c("contr.sum", "contr.poly"))
+})
+
 # A 2 x 3 table of counts, N = 116, used by the tests below:
 #          t1  t2  t3
 #    g1    12  25  18
