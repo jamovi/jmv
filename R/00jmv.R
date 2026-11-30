@@ -95,13 +95,6 @@
         `title`="vcd: Visualizing Categorical Data", 
         `publisher`="[R package]. Retrieved from https://cran.r-project.org/package=vcd", 
         `url`="https://cran.r-project.org/package=vcd"), 
-    `vcdExtra`=list(
-        `type`="software", 
-        `author`="Friendly, M., Turner, H., Zeileis, A., Murdoch, D., & Firth, D.", 
-        `year`=2026, 
-        `title`="vcdExtra: 'vcd' Extensions and Additions", 
-        `publisher`="[R package]. Retrieved from https://cran.r-project.org/package=vcdExtra", 
-        `url`="https://cran.r-project.org/package=vcdExtra"), 
     `exact2x2`=list(
         `type`="software", 
         `author`="Fay, M. P., Hunsberger, S. A., Nason, M., Gabriel, E., & Lumbard, K.", 
@@ -168,4 +161,13 @@
         `publisher`="Technometrics", 
         `volume`=6, 
         `pages`="241-252", 
-        `url`="https://doi.org/10.1080/00401706.1964.10490181"))
+        `url`="https://doi.org/10.1080/00401706.1964.10490181"), 
+    `GoodmanKruskal1954`=list(
+        `type`="article", 
+        `author`="Goodman, L. A., & Kruskal, W. H.", 
+        `year`=1954, 
+        `title`="Measures of association for cross classifications", 
+        `publisher`="Journal of the American Statistical Association", 
+        `volume`=49, 
+        `pages`="732-764", 
+        `url`="https://doi.org/10.1080/01621459.1954.10501231"))

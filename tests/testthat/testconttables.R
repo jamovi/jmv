@@ -324,3 +324,24 @@ testthat::test_that("gamma confidence interval uses the chosen CI width", {
     testthat::expect_equal(gammaTable[['cil']], 0.312, tolerance = 1e-3)
     testthat::expect_equal(gammaTable[['ciu']], 0.888, tolerance = 1e-3)
 })
+
+testthat::test_that("contTables gamma matches Goodman and Kruskal's gamma", {
+    # GIVEN a 3 x 3 table with 455 concordant and 89 discordant pairs
+    counts <- matrix(c(10, 5, 2, 4, 8, 6, 1, 3, 9), 3, byrow=TRUE)
+    data <- data.frame(
+        r = factor(rep(1:3, each=3)),
+        c = factor(rep(1:3, times=3)),
+        n = as.vector(t(counts))
+    )
+
+    # WHEN gamma is requested
+    r <- jmv::contTables(data=data, rows="r", cols="c", counts="n", gamma=TRUE)
+    gamma <- r$gamma$asDF
+
+    # THEN gamma is (455 - 89) / (455 + 89), with the non-null asymptotic
+    # SE (.125, as in SPSS) and gamma -/+ 1.96 * SE as the CI
+    testthat::expect_equal(gamma$gamma, (455 - 89) / (455 + 89))
+    testthat::expect_equal(gamma$se, 0.125457, tolerance=1e-5)
+    testthat::expect_equal(gamma$cil, gamma$gamma - qnorm(0.975) * gamma$se)
+    testthat::expect_equal(gamma$ciu, gamma$gamma + qnorm(0.975) * gamma$se)
+})
