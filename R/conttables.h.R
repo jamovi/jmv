@@ -678,7 +678,7 @@ contTablesResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
             self$add(jmvcore::Table$new(
                 options=options,
                 name="taub",
-                title="Kendall's Tau-b",
+                title="Kendall's tau-b",
                 visible="(taub)",
                 clearWith=list(
                     "rows",
@@ -688,7 +688,7 @@ contTablesResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                 columns=list(
                     list(
                         `name`="taub", 
-                        `title`="Kendall's Tau-B"),
+                        `title`="Kendall's tau-b"),
                     list(
                         `name`="t", 
                         `title`="t"),
