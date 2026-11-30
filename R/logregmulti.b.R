@@ -517,11 +517,11 @@ logRegMultiClass <- R6::R6Class(
                         table$addColumn(name='se', title=.('SE'), type='number')
                         table$addColumn(
                             name='lower', title=.('Lower'), type='number', superTitle=ciWidthTitle,
-                            visibl="(ciEmm)"
+                            visible="(ciEmm)"
                         )
                         table$addColumn(
                             name='upper', title=.('Upper'), type='number', superTitle=ciWidthTitle,
-                            visibl="(ciEmm)"
+                            visible="(ciEmm)"
                         )
 
                         nRows <- prod(nLevels)
