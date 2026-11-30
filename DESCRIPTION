@@ -27,7 +27,6 @@ Imports:
     jmvcore (>= 2.4.2),
     R6,
     car (>= 3.0.0),
-    multcomp,
     ggplot2 (>= 2.2.1),
     emmeans (>= 1.4.2),
     vcd,
