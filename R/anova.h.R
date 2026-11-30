@@ -284,7 +284,56 @@ anovaResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                 options=options,
                 name="main",
                 title="`ANOVA - ${dep}`",
-                columns=list()))
+                clearWith=list(
+                    "dep",
+                    "factors",
+                    "covs",
+                    "modelTerms",
+                    "ss"),
+                columns=list(
+                    list(
+                        `name`="name", 
+                        `title`="", 
+                        `type`="text"),
+                    list(
+                        `name`="ss", 
+                        `title`="Sum of Squares", 
+                        `type`="number"),
+                    list(
+                        `name`="df", 
+                        `title`="df", 
+                        `type`="integer"),
+                    list(
+                        `name`="ms", 
+                        `title`="Mean Square", 
+                        `type`="number"),
+                    list(
+                        `name`="F", 
+                        `title`="F", 
+                        `type`="number"),
+                    list(
+                        `name`="p", 
+                        `title`="p", 
+                        `type`="number", 
+                        `format`="zto,pvalue"),
+                    list(
+                        `name`="etaSq", 
+                        `title`="\u03B7\u00B2", 
+                        `type`="number", 
+                        `visible`="(effectSize:eta)", 
+                        `format`="zto"),
+                    list(
+                        `name`="etaSqP", 
+                        `title`="\u03B7\u00B2p", 
+                        `type`="number", 
+                        `visible`="(effectSize:partEta)", 
+                        `format`="zto"),
+                    list(
+                        `name`="omegaSq", 
+                        `title`="\u03C9\u00B2", 
+                        `type`="number", 
+                        `visible`="(effectSize:omega)", 
+                        `format`="zto"))))
             private$..model <- NULL
             self$add(R6::R6Class(
                 inherit = jmvcore::Group,
@@ -303,41 +352,117 @@ anovaResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                             options=options,
                             name="homo",
                             title="Homogeneity of Variances Test (Levene's)",
-                            columns=list()))
+                            refs="car",
+                            visible="(homo)",
+                            rows=1,
+                            columns=list(
+                                list(
+                                    `name`="F", 
+                                    `type`="number"),
+                                list(
+                                    `name`="df1", 
+                                    `type`="integer"),
+                                list(
+                                    `name`="df2", 
+                                    `type`="integer"),
+                                list(
+                                    `name`="p", 
+                                    `type`="number", 
+                                    `format`="zto,pvalue"))))
                         self$add(jmvcore::Table$new(
                             options=options,
                             name="norm",
                             title="Normality Test (Shapiro-Wilk)",
                             visible="(norm)",
                             rows=1,
-                            columns=list()))
+                            clearWith=list(
+                                "dep",
+                                "factors",
+                                "covs",
+                                "modelTerms"),
+                            columns=list(
+                                list(
+                                    `name`="t[sw]", 
+                                    `title`="", 
+                                    `type`="text", 
+                                    `content`="Shapiro-Wilk", 
+                                    `visible`=FALSE),
+                                list(
+                                    `name`="s[sw]", 
+                                    `title`="Statistic"),
+                                list(
+                                    `name`="p[sw]", 
+                                    `title`="p", 
+                                    `format`="zto,pvalue"))))
                         self$add(jmvcore::Image$new(
                             options=options,
                             name="qq",
-                            title="Q-Q Plot"))}))$new(options=options))
+                            title="Q-Q Plot",
+                            visible="(qq)",
+                            width=450,
+                            height=400,
+                            renderFun=".qqPlot",
+                            requiresData=TRUE,
+                            clearWith=list(
+                                "dep",
+                                "modelTerms")))}))$new(options=options))
             self$add(jmvcore::Array$new(
                 options=options,
                 name="contrasts",
                 title="Contrasts",
+                visible="(contrasts)",
+                clearWith=list(
+                    "dep",
+                    "modelTerms"),
                 template=jmvcore::Table$new(
                     options=options,
                     title="Contrasts - $key",
-                    columns=list())))
+                    clearWith=NULL,
+                    columns=list(
+                        list(
+                            `name`="contrast", 
+                            `title`="", 
+                            `type`="text"),
+                        list(
+                            `name`="est", 
+                            `title`="Estimate", 
+                            `type`="number"),
+                        list(
+                            `name`="se", 
+                            `title`="SE", 
+                            `type`="number"),
+                        list(
+                            `name`="t", 
+                            `type`="number"),
+                        list(
+                            `name`="p", 
+                            `title`="p", 
+                            `type`="number", 
+                            `format`="zto,pvalue")))))
             self$add(jmvcore::Array$new(
                 options=options,
                 name="postHoc",
                 title="Post Hoc Tests",
+                items="(postHoc)",
+                clearWith=list(
+                    "dep",
+                    "modelTerms",
+                    "postHocEsCiWidth"),
+                refs="emmeans",
                 template=jmvcore::Table$new(
                     options=options,
                     title="",
-                    columns=list())))
+                    columns=list(),
+                    clearWith=list(
+                        "dep",
+                        "modelTerms",
+                        "postHocEsCiWidth"))))
             self$add(jmvcore::Array$new(
                 options=options,
                 name="emm",
                 title="Estimated Marginal Means",
+                refs="emmeans",
                 clearWith=list(
-                    "dep",
-                    "blocks",
                     "emMeans"),
                 template=R6::R6Class(
                     inherit = jmvcore::Group,
@@ -360,11 +485,10 @@ anovaResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                                 renderFun=".emmPlot",
                                 visible="(emmPlots)",
                                 clearWith=list(
-                                    "dep",
-                                    "blocks",
-                                    "refLevels",
                                     "ciWidthEmm",
                                     "emmWeights",
+                                    "dep",
+                                    "modelTerms",
                                     "emmPlotData",
                                     "emmPlotError")))
                             self$add(jmvcore::Table$new(
@@ -374,11 +498,10 @@ anovaResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                                 visible="(emmTables)",
                                 columns=list(),
                                 clearWith=list(
-                                    "dep",
-                                    "blocks",
-                                    "refLevels",
                                     "ciWidthEmm",
-                                    "emmWeights")))}))$new(options=options)))
+                                    "emmWeights",
+                                    "dep",
+                                    "modelTerms")))}))$new(options=options)))
             self$add(jmvcore::Output$new(
                 options=options,
                 name="residsOV",
@@ -389,6 +512,7 @@ anovaResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                 clearWith=list(
                     "dep",
                     "factors",
+                    "covs",
                     "modelTerms")))},
         .setModel=function(x) private$..model <- x))
 
