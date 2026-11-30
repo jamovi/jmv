@@ -875,15 +875,16 @@ contTablesBase <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
 #' @param resP \code{TRUE} or \code{FALSE} (default), display Pearson
 #'   residuals in the post hoc tests table.
 #' @param hlresP A numeric value (default: 2.0), highlight Pearson residuals
-#'   above this threshold in the post hoc tests table.
+#'   whose absolute value is above this threshold in the post hoc tests table.
 #' @param resS \code{TRUE} or \code{FALSE} (default), display standardized
 #'   residuals (adjusted Pearson) in the post hoc tests table.
 #' @param hlresS A numeric value (default: 2.0), highlight standardized
-#'   residuals above this threshold in the post hoc tests table.
+#'   residuals whose absolute value is above this threshold in the post hoc
+#'   tests table.
 #' @param resA \code{TRUE} or \code{FALSE} (default), display deviance
 #'   residuals from a Poisson GLM in the post hoc tests table.
 #' @param hlresA A numeric value (default: 2.0), highlight deviance residuals
-#'   above this threshold in the post hoc tests table.
+#'   whose absolute value is above this threshold in the post hoc tests table.
 #' @param formula (optional) the formula to use, see the examples
 #' @return A results object containing:
 #' \tabular{llllll}{
