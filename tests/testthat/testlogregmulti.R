@@ -451,3 +451,20 @@ testthat::test_that("Cox & Snell and Nagelkerke R² match between weighted and c
     testthat::expect_equal(modelFit[['r2cs']], 0.2214, tolerance = 1e-3)
     testthat::expect_equal(modelFit[['r2n']], 0.2496, tolerance = 1e-3)
 })
+
+testthat::test_that("the user's contrasts option is restored", {
+    # GIVEN a session that uses Helmert contrasts for unordered factors
+    userContrasts <- c(unordered="contr.helmert", ordered="contr.poly")
+    old <- options(contrasts=userContrasts)
+    on.exit(options(old))
+    data <- data.frame(
+        y = factor(c("a", "b", "c", "a", "b", "c", "a", "b", "c", "a")),
+        x = c(1, 3, 2, 5, 4, 6, 8, 7, 9, 10)
+    )
+
+    # WHEN running the analysis, which fits its models with treatment contrasts
+    jmv::logRegMulti(data, dep="y", covs="x", blocks=list(list("x")))
+
+    # THEN the session's contrasts are unchanged afterwards
+    testthat::expect_equal(getOption("contrasts"), userContrasts)
+})
