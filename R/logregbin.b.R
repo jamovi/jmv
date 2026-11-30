@@ -506,7 +506,7 @@ logRegBinClass <- if (requireNamespace('jmvcore')) R6::R6Class(
             for (i in seq_along(private$.getModelTerms())) {
                 groups$addItem(key=i)
                 group <- groups$get(key=i)
-                group$setTitle(paste(.("Model"),i))
+                group$setTitle(jmvcore::format(.("Model {n}"), n=i))
             }
         },
         .initLrtTables = function() {

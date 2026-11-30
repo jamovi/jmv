@@ -461,7 +461,7 @@ linRegClass <- R6::R6Class(
             for (i in seq_along(self$options$blocks)) {
                 groups$addItem(key=i)
                 group <- groups$get(key=i)
-                group$setTitle(paste("Model",i))
+                group$setTitle(jmvcore::format(.("Model {n}"), n=i))
             }
         },
         .initAnovaTables = function() {
