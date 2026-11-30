@@ -1380,7 +1380,7 @@ descriptivesClass <- R6::R6Class(
                     binWidth <- range / (nUniques - 1)
 
                 plot <- ggplot(data=data, aes_string(x=names$x)) +
-                    labs(x=labels$x, y='density')
+                    labs(x=labels$x, y=.('Density'))
 
                 if (self$options$hist)
                     plot <- plot + geom_histogram(
@@ -1463,7 +1463,7 @@ descriptivesClass <- R6::R6Class(
                             fill=fill,
                             color=color
                         ) +
-                        labs(x=labels$x, y='counts')
+                        labs(x=labels$x, y=.('Counts'))
                 } else {
                     plot <-
                         ggplot(
@@ -1476,7 +1476,7 @@ descriptivesClass <- R6::R6Class(
                             width=0.7,
                             color='#333333'
                         ) +
-                        labs(x=labels$x, y='counts', fill=labels$s1)
+                        labs(x=labels$x, y=.('Counts'), fill=labels$s1)
 
                     if (length(splitBy) == 2) {
                         plot <- plot +
