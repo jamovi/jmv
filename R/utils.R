@@ -169,3 +169,19 @@ setAnalysisNotice = function(self, message, name, type) {
     notice$setContent(message)
     self$results$insert(1, notice)
 }
+
+#' Set treatment contrasts on the factors of a data frame
+#'
+#' The contrasts travel with the data (and the model frame), so the
+#' results don't depend on the global `contrasts` option.
+#'
+#' @param data The data frame
+#' @return The data frame with treatment contrasts on its factors
+#' @keywords internal
+setTreatmentContrasts = function(data) {
+    for (name in names(data)) {
+        if (is.factor(data[[name]]) && nlevels(data[[name]]) > 1)
+            stats::contrasts(data[[name]]) <- 'contr.treatment'
+    }
+    return(data)
+}

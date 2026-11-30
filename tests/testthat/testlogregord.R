@@ -329,3 +329,22 @@ testthat::test_that("the user's contrasts option is restored", {
     # THEN the session's contrasts are unchanged afterwards
     testthat::expect_equal(getOption("contrasts"), userContrasts)
 })
+
+testthat::test_that("logRegOrd doesn't depend on or change the global contrasts option", {
+    # GIVEN a factor predictor of an ordinal outcome
+    df <- data.frame(
+        g = factor(rep(c("x", "y", "z"), each=6)),
+        y = factor(c(1, 1, 2, 2, 3, 1, 1, 2, 2, 3, 3, 2, 2, 3, 3, 3, 1, 3), ordered=TRUE)
+    )
+    run <- function() jmv::logRegOrd(data=df, dep="y", factors="g", blocks=list(list("g")))$models[[1]]$coef$asDF
+
+    # WHEN it runs with the default and with sum-to-zero global contrasts
+    default <- run()
+    old <- options(contrasts=c("contr.sum", "contr.poly"))
+    on.exit(options(old))
+    sum <- run()
+
+    # THEN the coefficients are the same, and the option is left as it was
+    testthat::expect_equal(sum, default)
+    testthat::expect_equal(getOption("contrasts"), c("contr.sum", "contr.poly"))
+})
