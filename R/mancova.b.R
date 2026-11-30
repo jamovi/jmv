@@ -145,14 +145,8 @@ mancovaClass <- R6::R6Class(
 
             dataFactors <- self$dataProcessed[jmvcore::toB64(factors)]
 
-            grouping <- apply(dataFactors, 1 , function(x) {
-                if (any(is.na(x)))
-                    return(NA)
-                else
-                    paste0(x, collapse = "")
-            })
-
-            grouping <- as.factor(as.vector(grouping))
+            # one group per observed combination of factor levels
+            grouping <- interaction(dataFactors, drop=TRUE)
 
             # from biotools package
 
