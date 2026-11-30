@@ -214,7 +214,7 @@ testthat::test_that('All options in the ANOVA work (sunny)', {
     )
     testthat::expect_equal(
         c(
-            -2.608, -3.533, 1.446, -0.975, -3.555, -0.925, -4.054, 1.633, -0.947, -4.979, -2.558,
+            -2.608, -3.533, 1.446, -0.975, -3.555, -0.925, 4.054, 1.633, -0.947, 4.979, 2.558,
             -0.022, -2.421, -5.001, -2.58
         ),
         ph3$d,
@@ -222,7 +222,7 @@ testthat::test_that('All options in the ANOVA work (sunny)', {
     )
     testthat::expect_equal(
         c(
-            -3.636, -4.659, 0.507, -1.891, -4.684, -1.839, -5.243, 0.683, -1.862, -6.293, -3.582,
+            -3.636, -4.659, 0.507, -1.891, -4.684, -1.839, 2.864, 0.683, -1.862, 3.665, 1.535,
             -0.919, -3.431, -6.318, -3.606
         ),
         ph3$dlower,
@@ -230,7 +230,7 @@ testthat::test_that('All options in the ANOVA work (sunny)', {
     )
     testthat::expect_equal(
         c(
-            -1.58, -2.407, 2.385, -0.059, -2.426, -0.011, -2.864, 2.583, -0.032, -3.665, -1.535,
+            -1.58, -2.407, 2.385, -0.059, -2.426, -0.011, 5.243, 2.583, -0.032, 6.293, 3.582,
             0.875, -1.41, -3.684, -1.555
         ),
         ph3$dupper,
@@ -443,4 +443,29 @@ testthat::test_that("post hoc tests work with an empty interaction cell", {
     row <- table[table$a1 == "a1" & table$b1 == "b1" & table$a2 == "a2" & table$b2 == "b1", ]
     testthat::expect_equal(row$md, -3)
     testthat::expect_equal(row$d, -3)
+})
+
+
+testthat::test_that("Cohen's d follows the direction of reversed post hoc comparisons", {
+    # GIVEN a 2 x 2 design with cell means a1:b1 = 2, a1:b2 = 8, a2:b1 = 5, a2:b2 = 3
+    # and a residual SD of 1
+    data <- data.frame(
+        a = factor(rep(c("a1", "a2"), each=6)),
+        b = factor(rep(rep(c("b1", "b2"), each=3), 2)),
+        y = c(1, 3, 2, 8, 7, 9, 5, 4, 6, 3, 2, 4)
+    )
+
+    # WHEN requesting post hoc tests with Cohen's d and its CI on the interaction
+    results <- jmv::ANOVA(
+        data, dep="y", factors=c("a", "b"),
+        postHoc=list(c("a", "b")), postHocES="d", postHocEsCi=TRUE
+    )
+
+    # THEN the comparison shown as a1:b2 - a2:b1 has a mean difference of 8 - 5 = 3
+    # and d = 3 / 1 with a CI around it
+    table <- results$postHoc[[1]]$asDF
+    row <- table[table$a1 == "a1" & table$b1 == "b2" & table$a2 == "a2" & table$b2 == "b1", ]
+    testthat::expect_equal(row$md, 3)
+    testthat::expect_equal(row$d, 3)
+    testthat::expect_true(row$dlower < 3 && row$dupper > 3)
 })

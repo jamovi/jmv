@@ -510,9 +510,15 @@ ancovaClass <- R6::R6Class(
                         row[['pbonferroni']] <- bonferroni[index,'p.value']
                         row[['pholm']] <- holm[index,'p.value']
 
-                        row[['d']] <- effSize[index, 'effect.size']
-                        row[['dlower']] <- effSize[index, 'lower.CL']
-                        row[['dupper']] <- effSize[index, 'upper.CL']
+                        if (reverse) {
+                            row[['d']] <- -effSize[index, 'effect.size']
+                            row[['dlower']] <- -effSize[index, 'upper.CL']
+                            row[['dupper']] <- -effSize[index, 'lower.CL']
+                        } else {
+                            row[['d']] <- effSize[index, 'effect.size']
+                            row[['dlower']] <- effSize[index, 'lower.CL']
+                            row[['dupper']] <- effSize[index, 'upper.CL']
+                        }
 
                         table$setRow(rowNo=i, values=row)
 
