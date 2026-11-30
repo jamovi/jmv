@@ -321,3 +321,41 @@ testthat::test_that("cfa gives results for an unidentified model instead of cras
         )
     }
 })
+
+testthat::test_that("cfa path diagram shows the fitted loadings and covariances", {
+    # GIVEN two factors, one indicator loading on both, and a residual covariance
+    data <- lavaan::HolzingerSwineford1939
+    factors <- list(
+        list(label="Visual", vars=c("x1", "x2", "x3")),
+        list(label="Textual", vars=c("x4", "x5", "x6", "x3"))
+    )
+
+    # WHEN the path diagram is requested
+    options <- jmv:::cfaOptions$new(
+        factors=factors, resCov=list(list(i1="x1", i2="x4")), pathDiagram=TRUE
+    )
+    analysis <- jmv:::cfaClass$new(options=options, data=data)
+    analysis$init()
+    analysis$run()
+    image <- analysis$results$pathDiagram
+
+    # THEN its state lists the loadings and covariances with their real names
+    testthat::expect_equal(
+        image$state$loadings,
+        data.frame(
+            lhs=c(rep("Visual", 3), rep("Textual", 4)),
+            rhs=c("x1", "x2", "x3", "x4", "x5", "x6", "x3")
+        )
+    )
+    testthat::expect_equal(
+        image$state$covs,
+        data.frame(lhs=c("x1", "Visual"), rhs=c("x4", "Textual"))
+    )
+
+    # AND the image is sized for six indicator rows, and draws without error
+    testthat::expect_equal(image$height, 50 * (6 + 0.2))
+    theme <- jmvcore:::getGlobalTheme("default", "jmv")
+    plot <- jmv:::plotPathDiagram(image$state$loadings, image$state$covs, theme$ggtheme, theme$theme)
+    testthat::expect_s3_class(plot, "ggplot")
+    testthat::expect_silent(ggplot2::ggplot_build(plot))
+})
