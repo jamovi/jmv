@@ -520,7 +520,8 @@ ttestPSResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                 title="Plots",
                 items="(pairs)",
                 clearWith=list(
-                    "miss"),
+                    "miss",
+                    "ciWidth"),
                 template=R6::R6Class(
                     inherit = jmvcore::Group,
                     active = list(

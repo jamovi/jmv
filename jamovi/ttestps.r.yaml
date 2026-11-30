@@ -340,6 +340,7 @@ items:
       items: (pairs)
       clearWith:
         - miss
+        - ciWidth
       template:
           type: Group
           items:
