@@ -36,7 +36,7 @@ items:
           visible: (students)
 
         - name: stat[stud]
-          title: 'statistic'
+          title: Statistic
           type: number
           visible: (students)
 
