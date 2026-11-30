@@ -153,7 +153,7 @@ corrPartClass <- R6::R6Class(
                 else if (spearman)
                     titleMatrix <- jmvcore::format(.("{} - Spearman's rho"), titleMatrix)
                 else if (kendall)
-                    titleMatrix <- jmvcore::format(.("{} - Kendall's Tau B"), titleMatrix)
+                    titleMatrix <- jmvcore::format(.("{} - Kendall's tau-b"), titleMatrix)
             }
 
             matrix$setTitle(titleMatrix)
