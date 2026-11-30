@@ -146,7 +146,7 @@ options:
             `TRUE` or `FALSE` (default), perform Shapiro-Wilk tests of normality
 
     - name: qq
-      title: Q-Q Plot
+      title: Q-Q plot
       type: Bool
       default: false
       description:
