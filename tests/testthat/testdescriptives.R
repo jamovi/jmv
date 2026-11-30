@@ -600,6 +600,20 @@ testthat::test_that("Splitting by multiple variables works for transposed table"
     testthat::expect_equal(r$mean, c(13.23, 22.70, 26.06, 7.98, 16.77, 26.14))
 })
 
+testthat::test_that("negative weights are rejected with the weights variable name", {
+    # GIVEN weights from a variable called 'w' with one negative value
+    data <- data.frame(x = c(1, 2, 3, 4))
+    attr(data, "jmv-weights") <- c(1, 1, -1, 1)
+    attr(data, "jmv-weights-name") <- "w"
+
+    # WHEN running descriptives
+    # THEN the error names the weights variable once
+    testthat::expect_error(
+        jmv::descriptives(data, vars="x"),
+        "^'w' contains negative values. Negative weights are not permitted.$"
+    )
+})
+
 testthat::test_that("descriptives: skewness and kurtosis are empty with too few cases", {
     # GIVEN 2 cases, too few for skewness, and 3 cases, too few for kurtosis
     two <- data.frame(x = c(1, 4))
