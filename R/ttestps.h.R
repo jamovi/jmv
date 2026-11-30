@@ -218,7 +218,7 @@ ttestPSResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                         `visible`="(students)"),
                     list(
                         `name`="stat[stud]", 
-                        `title`="statistic", 
+                        `title`="Statistic", 
                         `type`="number", 
                         `visible`="(students)"),
                     list(
