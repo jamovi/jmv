@@ -85,12 +85,12 @@ cfaErrors = list(
             'invalid object for slot "fx.group" in class "Fit": got class "NULL", should be or',
             ' extend class "numeric"'
         ),
-        message = "Model dit not converge",
+        message = "Model did not converge",
         class = exceptions$modelError
     ),
     list(
         originalMessage = 'fit measures not available if model did not converge',
-        message = "Model dit not converge",
+        message = "Model did not converge",
         class = exceptions$modelError
     )
 )
