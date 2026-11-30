@@ -299,3 +299,25 @@ testthat::test_that('Human readable error message is thrown when model does not 
         class = exceptions$modelError
     )
 })
+
+testthat::test_that("cfa gives results for an unidentified model instead of crashing", {
+    # GIVEN two factors on exactly the same three indicators (not identified)
+    data <- lavaan::HolzingerSwineford1939[, c("x1", "x2", "x3")]
+    factors <- list(
+        list(label="F1", vars=c("x1", "x2", "x3")),
+        list(label="F2", vars=c("x1", "x2", "x3"))
+    )
+
+    for (mi in c(FALSE, TRUE)) {
+        # WHEN the analysis runs, with and without modification indices
+        r <- jmv::cfa(data=data, factors=factors, resCov=list(), mi=mi)
+
+        # THEN the loadings are shown, with a notice instead of an error
+        notices <- Filter(function(x) inherits(x, "Notice"), r$items)
+        contents <- sapply(notices, function(x) x$content)
+        testthat::expect_equal(nrow(r$factorLoadings$asDF), 6)
+        testthat::expect_equal(
+            any(grepl("modification indices could not be computed", contents)), mi
+        )
+    }
+})
