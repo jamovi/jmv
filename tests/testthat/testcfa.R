@@ -402,3 +402,124 @@ testthat::test_that("cfa: rejects an indicator with infinite values", {
         fixed = TRUE
     )
 })
+
+testthat::test_that("cfa path diagram shows the fitted loadings and covariances", {
+    # GIVEN two factors, one indicator loading on both, and a residual covariance
+    data <- lavaan::HolzingerSwineford1939
+    factors <- list(
+        list(label="Visual", vars=c("x1", "x2", "x3")),
+        list(label="Textual", vars=c("x4", "x5", "x6", "x3"))
+    )
+
+    # WHEN the path diagram is requested
+    options <- jmv:::cfaOptions$new(
+        factors=factors, resCov=list(list(i1="x1", i2="x4")), pathDiagram=TRUE
+    )
+    analysis <- jmv:::cfaClass$new(options=options, data=data)
+    analysis$init()
+    analysis$run()
+    image <- analysis$results$pathDiagram
+
+    # THEN its state lists the loadings and covariances with their real names
+    testthat::expect_equal(
+        image$state$loadings,
+        data.frame(
+            lhs=c(rep("Visual", 3), rep("Textual", 4)),
+            rhs=c("x1", "x2", "x3", "x4", "x5", "x6", "x3")
+        )
+    )
+    testthat::expect_equal(
+        image$state$covs,
+        data.frame(lhs=c("x1", "Visual"), rhs=c("x4", "Textual"))
+    )
+
+    # AND the image is sized for six indicator rows, and draws without error
+    testthat::expect_equal(image$height, 70 * (6 + 0.2))
+    theme <- jmvcore:::getGlobalTheme("default", "jmv")
+    plot <- jmv:::plotPathDiagram(image$state$loadings, image$state$covs, theme$ggtheme, theme$theme)
+    testthat::expect_s3_class(plot, "ggplot")
+    testthat::expect_silent(ggplot2::ggplot_build(plot))
+})
+
+testthat::test_that("cfa path diagram joins neighbouring factors with straight arrows", {
+    # GIVEN three correlated factors, one below the other
+    loadings <- data.frame(
+        lhs=rep(c("A", "B", "C"), each=3),
+        rhs=paste0("x", 1:9)
+    )
+    covs <- data.frame(lhs=c("A", "B", "A"), rhs=c("B", "C", "C"))
+    theme <- jmvcore:::getGlobalTheme("default", "jmv")
+
+    # WHEN the path diagram is drawn
+    p <- jmv:::plotPathDiagram(loadings, covs, theme$ggtheme[[1]], theme$theme)
+    layout <- jmv:::pathDiagramLayout(loadings, covs)
+    layers <- function(geom) Filter(function(l) inherits(l$geom, geom), p$layers)
+
+    # THEN A-B and B-C are straight double arrows, down from one factor to the next
+    both <- Filter(function(l) identical(l$geom_params$arrow$ends, 3L), layers("GeomSegment"))
+    testthat::expect_length(both, 1)
+    straight <- both[[1]]$data
+    testthat::expect_equal(nrow(straight), 2)
+    testthat::expect_equal(straight$x, rep(layout$facX, 2))
+    testthat::expect_equal(straight$xend, rep(layout$facX, 2))
+
+    # AND only A-C, which passes B, is curved
+    testthat::expect_equal(length(unique(layers("GeomPath")[[1]]$data$id)), 1)
+})
+
+testthat::test_that("cfa path diagram arrows stop at the box's border instead of entering it", {
+    # GIVEN one factor and its indicators
+    loadings <- data.frame(lhs="F", rhs=c("x1", "x2", "x3"))
+    covs <- data.frame(lhs="x1", rhs="x3")
+    theme <- jmvcore:::getGlobalTheme("default", "jmv")
+
+    # WHEN the path diagram is drawn
+    p <- jmv:::plotPathDiagram(loadings, covs, theme$ggtheme[[1]], theme$theme)
+    layout <- jmv:::pathDiagramLayout(loadings, covs)
+    layer <- function(geom) Filter(function(l) inherits(l$geom, geom), p$layers)[[1]]
+
+    # THEN the loadings end a line's width (1.28 pt, at 70 pt a unit)
+    # right of the boxes, and the residual covariance as far left
+    gap <- 0.6 * ggplot2::.pt * 0.75 / 70
+    testthat::expect_equal(layer("GeomSegment")$data$xend, rep(layout$boxW + gap, 3))
+    testthat::expect_equal(layer("GeomPath")$data$x[1], -layout$boxW - gap)
+})
+
+testthat::test_that("cfa path diagram labels are the size of the theme's axis text", {
+    # GIVEN one factor and its indicators
+    loadings <- data.frame(lhs="F", rhs=c("x1", "x2", "x3"))
+    covs <- data.frame(lhs=character(), rhs=character())
+    theme <- jmvcore:::getGlobalTheme("default", "jmv")
+    ggtheme <- theme$ggtheme[[1]]
+
+    # WHEN the path diagram is drawn
+    p <- jmv:::plotPathDiagram(loadings, covs, ggtheme, theme$theme)
+
+    # THEN its labels are as large as the theme's axis text
+    text <- Filter(function(l) inherits(l$geom, "GeomText"), p$layers)[[1]]
+    testthat::expect_equal(text$aes_params$size * ggplot2::.pt, ggplot2::calc_element("axis.text.x", ggtheme)$size)
+})
+
+testthat::test_that("cfa path diagram has its final size before the model is fitted", {
+    # GIVEN three factors, one indicator loading on two, and a residual covariance
+    data <- lavaan::HolzingerSwineford1939
+    options <- jmv:::cfaOptions$new(
+        factors=list(
+            list(label="Visual", vars=c("x1", "x2", "x3")),
+            list(label="Textual", vars=c("x4", "x5", "x6", "x3")),
+            list(label="Speed", vars=c("x7", "x8", "x9"))
+        ),
+        resCov=list(list(i1="x1", i2="x4")), pathDiagram=TRUE
+    )
+    size <- function(run) {
+        analysis <- jmv:::cfaClass$new(options=options, data=data)
+        analysis$init()
+        if (run)
+            analysis$run()
+        c(analysis$results$pathDiagram$width, analysis$results$pathDiagram$height)
+    }
+
+    # WHEN the analysis is only set up, and when the model is fitted
+    # THEN the diagram's size is the same, so it doesn't jump when fitted
+    testthat::expect_equal(size(run=FALSE), size(run=TRUE))
+})

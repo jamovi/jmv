@@ -683,7 +683,6 @@ cfaResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                 height=600,
                 renderFun=".pathDiagram",
                 visible="(pathDiagram)",
-                refs="semPlot",
                 clearWith=list(
                     "factors",
                     "resCov",
