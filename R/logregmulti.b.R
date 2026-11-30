@@ -556,7 +556,7 @@ logRegMultiClass <- R6::R6Class(
             table$setNote(
                 "n",
                 jmvcore::format(
-                    "Models estimated using sample size of N={n}",
+                    .("Models estimated using sample size of N={n}"),
                     n=nrow(model.frame(self$models[[1]]))
                 )
             )

@@ -828,7 +828,7 @@ logRegBinClass <- if (requireNamespace('jmvcore')) R6::R6Class(
             table$setNote(
                 "n",
                 jmvcore::format(
-                    "Models estimated using sample size of N={n}",
+                    .("Models estimated using sample size of N={n}"),
                     n=sum(self$models[[1]]$prior.weights)
                 )
             )
