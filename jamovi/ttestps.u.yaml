@@ -55,7 +55,7 @@ children:
                         enable: (bf)
               - type: CheckBox
                 name: wilcoxon
-                label: Wilcoxon rank
+                label: Wilcoxon signed-rank
           - type: Label
             label: Hypothesis
             children:
