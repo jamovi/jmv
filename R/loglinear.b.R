@@ -258,8 +258,8 @@ logLinearClass <- R6::R6Class(
 
                         table$addColumn(name='counts', title=.('Counts'), type='number')
                         table$addColumn(name='se', title=.('SE'), type='number')
-                        table$addColumn(name='lower', title=.('Lower'), type='number', superTitle=ciWidthTitle, visibl="(ciEmm)")
-                        table$addColumn(name='upper', title=.('Upper'), type='number', superTitle=ciWidthTitle, visibl="(ciEmm)")
+                        table$addColumn(name='lower', title=.('Lower'), type='number', superTitle=ciWidthTitle, visible="(ciEmm)")
+                        table$addColumn(name='upper', title=.('Upper'), type='number', superTitle=ciWidthTitle, visible="(ciEmm)")
 
                         nRows <- prod(nLevels)
 
