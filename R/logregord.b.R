@@ -174,9 +174,6 @@ logRegOrdClass <- if (requireNamespace('jmvcore')) R6::R6Class(
             if (is.numeric(modelNo))
                 formulas <- formulas[modelNo]
 
-            globalContr <- options('contrasts')$contrasts
-            options('contrasts' = c('contr.treatment', 'contr.poly'))
-            on.exit(options(contrasts=globalContr), add=TRUE)
 
             models <- list()
             for (i in seq_along(formulas)) {
@@ -754,6 +751,7 @@ logRegOrdClass <- if (requireNamespace('jmvcore')) R6::R6Class(
             attr(data, 'row.names') <- seq_len(length(data[[1]]))
             attr(data, 'class') <- 'data.frame'
             data <- jmvcore::naOmit(data)
+            data <- setTreatmentContrasts(data)
 
             return(data)
         },
