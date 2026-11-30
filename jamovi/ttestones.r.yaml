@@ -305,6 +305,7 @@ items:
         - vars
         - miss
         - testValue
+        - ciWidth
 
     - name: qq
       title: Q-Q plots
