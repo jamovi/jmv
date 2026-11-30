@@ -614,7 +614,7 @@ cfaResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                         super$initialize(
                             options=options,
                             name="modelPerformance",
-                            title="Post-Hoc Model Performance")
+                            title="Post Hoc Model Performance")
                         self$add(jmvcore::Table$new(
                             options=options,
                             name="corRes",
