@@ -135,11 +135,13 @@ pcaClass <- R6::R6Class(
                 nFactors <- sum(self$eigen > self$options$minEigen)
 
                 if (nFactors <= 0) {
+                    if (private$analysis == 'pca')
+                        message <- .('No components have an eigenvalue greater than {value}')
+                    else
+                        message <- .('No factors have an eigenvalue greater than {value}')
+
                     jmvcore::reject(
-                        jmvcore::format(
-                            .('No components have an eigenvalue greater than {value}'),
-                            value=self$options$minEigen
-                        ),
+                        jmvcore::format(message, value=self$options$minEigen),
                         code=''
                     )
                 }
