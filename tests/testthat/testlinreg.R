@@ -850,6 +850,25 @@ testthat::test_that("negative global weights are rejected with the weights varia
     )
 })
 
+testthat::test_that("Mahalanobis distance explains why a model without covariates has none", {
+    # GIVEN a model with a factor but no covariates
+    data <- data.frame(
+        y = c(1, 3, 2, 5, 4, 6, 8, 7),
+        f = factor(c("a", "b", "a", "b", "a", "b", "a", "b"))
+    )
+
+    # WHEN requesting Mahalanobis distances
+    results <- jmv::linReg(data, dep="y", factors="f", blocks=list(list("f")), mahal=TRUE)
+
+    # THEN the empty table is hidden and a notice explains why
+    dataSummary <- results$models[[1]]$dataSummary
+    testthat::expect_false(dataSummary$mahal$visible)
+    testthat::expect_match(
+        gsub("\\s+", " ", dataSummary[[1]]$asString()),
+        "Mahalanobis distance can only be calculated for models with two or more covariates"
+    )
+})
+
 # Twelve cases with two correlated covariates (r = 0.6664788) and a factor
 # with groups of 4 (a), 3 (b) and 5 (c), used by the tests below
 #   mean x1 4.75 (SD 2.3979158), mean x2 3.1 (SD 1.1433603),
