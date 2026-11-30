@@ -148,3 +148,21 @@ testthat::test_that("Mann-Whitney U adds a footnote instead of failing when a gr
     testthat::expect_true(is.nan(table$getCell(rowKey="y", "stat[mann]")$value))
     testthat::expect_length(table$getCell(rowKey="y", "stat[mann]")$footnotes, 1)
 })
+
+testthat::test_that("syntax lists the dependent variables only in the formula", {
+    # GIVEN two dependent variables and a grouping variable
+    data <- data.frame(
+        y1 = c(1, 3, 2, 5, 4, 6, 8, 7),
+        y2 = c(2, 1, 4, 3, 6, 5, 8, 7),
+        g = factor(c("a", "a", "a", "a", "b", "b", "b", "b"))
+    )
+    options <- jmv:::ttestISOptions$new(vars=c("y1", "y2"), group="g")
+    analysis <- jmv:::ttestISClass$new(options=options, data=data)
+
+    # WHEN generating the R syntax
+    syntax <- analysis$asSource()
+
+    # THEN the variables appear in the formula and not again as vars
+    testthat::expect_match(syntax, "formula = y1 + y2 ~ g", fixed=TRUE)
+    testthat::expect_false(grepl("vars = ", syntax, fixed=TRUE))
+})
