@@ -132,7 +132,7 @@ testthat::test_that('All options in the contTables work (sunny)', {
     testthat::expect_equal(0.002, nominalTable[['v[cont]']], tolerance = 1e-3)
     testthat::expect_equal('Phi-coefficient', nominalTable[['t[phi]']])
     testthat::expect_equal(0.002, nominalTable[['v[phi]']], tolerance = 1e-3)
-    testthat::expect_equal('Cramer\'s V', nominalTable[['t[cra]']])
+    testthat::expect_equal('Cram\u00e9r\'s V', nominalTable[['t[cra]']])
     testthat::expect_equal(0.002, nominalTable[['v[cra]']], tolerance = 1e-3)
 
     # Test gamma table
