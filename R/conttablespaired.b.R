@@ -149,7 +149,7 @@ contTablesPairedClass <- R6::R6Class(
             if (base::inherits(wocor, 'try-error')) {
                 error <- jmvcore::extractErrorMessage(wocor)
                 if (error == "'x' must be square with at least two rows and columns")
-                    error <- .('McNemar requires a 2x2 table')
+                    error <- .('McNemar requires a square table (the same number of rows and columns)')
                 else if (error == "all entries of 'x' must be nonnegative and finite")
                     error <- .('Counts must be non-negative and finite')
                 test$addFootnote(rowNo=1, 'value[mcn]', error)
@@ -160,7 +160,7 @@ contTablesPairedClass <- R6::R6Class(
             } else if (base::inherits(wcor, 'try-error')) {
                 error <- jmvcore::extractErrorMessage(wcor)
                 if (error == "'x' must be square with at least two rows and columns")
-                    error <- .('McNemar requires a 2x2 table')
+                    error <- .('McNemar requires a square table (the same number of rows and columns)')
                 else if (error == "all entries of 'x' must be nonnegative and finite")
                     error <- .('Counts must be non-negative and finite')
                 test$addFootnote(rowNo=1, 'value[cor]', error)
@@ -169,7 +169,7 @@ contTablesPairedClass <- R6::R6Class(
             if (base::inherits(exact, 'try-error')) {
                 error <- jmvcore::extractErrorMessage(exact)
                 if (error == "table must be 2 by 2")
-                    error <- .('McNemar requires a 2x2 table')
+                    error <- .('The exact log odds ratio requires a 2x2 table')
                 else if (error == "all entries of 'x' must be nonnegative and finite")
                     error <- .('Counts must be non-negative and finite')
                 test$addFootnote(rowNo=1, 'value[exa]', error)

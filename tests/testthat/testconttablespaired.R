@@ -51,6 +51,39 @@ testthat::test_that('All options in the contTablesPaired work (sunny)', {
     testthat::expect_equal(1600, testTable[['value[n]']])
 })
 
+testthat::test_that("McNemar footnote asks for a square table", {
+    # GIVEN a 2 x 3 table, which is not square
+    data <- data.frame(
+        a = factor(c("x", "y", "x", "y", "x", "y")),
+        b = factor(c("p", "q", "r", "p", "q", "r"))
+    )
+
+    # WHEN running the McNemar test
+    results <- jmv::contTablesPaired(data, rows="a", cols="b")
+
+    # THEN the footnote says the table must be square
+    testthat::expect_match(
+        gsub("\\s+", " ", results$test$asString()),
+        "McNemar requires a square table"
+    )
+})
+
+testthat::test_that("exact log odds ratio footnote names the exact test", {
+    # GIVEN a 3 x 3 table, for which McNemar works but the exact log odds ratio doesn't
+    data <- data.frame(
+        a = factor(c("x", "y", "z", "x", "y", "z", "x", "y", "x")),
+        b = factor(c("y", "z", "x", "x", "y", "z", "z", "x", "y"))
+    )
+
+    # WHEN requesting the exact log odds ratio
+    results <- jmv::contTablesPaired(data, rows="a", cols="b", exact=TRUE)
+
+    # THEN the footnote says the exact log odds ratio requires a 2 x 2 table
+    output <- gsub("\\s+", " ", results$test$asString())
+    testthat::expect_match(output, "The exact log odds ratio requires a 2x2 table")
+    testthat::expect_false(grepl("McNemar requires", output))
+})
+
 testthat::test_that("contTablesPaired: no continuity correction beyond 2 x 2", {
     # GIVEN a 3 x 3 table, which the correction doesn't apply to
     levels <- c("p", "q", "r")
