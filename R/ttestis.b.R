@@ -47,7 +47,7 @@ ttestISClass <- R6::R6Class(
             if (self$options$miss == "listwise") {
                 data <- naOmit(data)
                 if (dim(data)[1] == 0)
-                    jmvcore::reject(.("Grouping variable '{a}' has less than 2 levels after missing values are excluded"),
+                    jmvcore::reject(.("Grouping variable '{a}' has fewer than 2 levels after missing values are excluded"),
                                     code="grouping_var_must_have_2_levels", a=groupVarName)
             }
 
