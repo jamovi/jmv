@@ -87,7 +87,7 @@ reliabilityClass <- R6::R6Class(
                 suppressWarnings({
                     items <- self$options$vars
 
-                    omegaDrop <- numeric(length(items))
+                    omegaDrop <- rep(NaN, length(items))
                     if (length(items) > 2) {
                         colNames <- colnames(self$dataProcessed)
                         for (i in seq_along(items)) {
