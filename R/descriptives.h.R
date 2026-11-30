@@ -17,7 +17,6 @@ descriptivesOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Clas
             hist = FALSE,
             dens = FALSE,
             bar = FALSE,
-            barCounts = FALSE,
             box = FALSE,
             violin = FALSE,
             dot = FALSE,
@@ -111,11 +110,6 @@ descriptivesOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Clas
                 "bar",
                 bar,
                 default=FALSE)
-            private$..barCounts <- jmvcore::OptionBool$new(
-                "barCounts",
-                barCounts,
-                default=FALSE,
-                hidden=TRUE)
             private$..box <- jmvcore::OptionBool$new(
                 "box",
                 box,
@@ -261,7 +255,6 @@ descriptivesOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Clas
             self$.addOption(private$..hist)
             self$.addOption(private$..dens)
             self$.addOption(private$..bar)
-            self$.addOption(private$..barCounts)
             self$.addOption(private$..box)
             self$.addOption(private$..violin)
             self$.addOption(private$..dot)
@@ -306,7 +299,6 @@ descriptivesOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Clas
         hist = function() private$..hist$value,
         dens = function() private$..dens$value,
         bar = function() private$..bar$value,
-        barCounts = function() private$..barCounts$value,
         box = function() private$..box$value,
         violin = function() private$..violin$value,
         dot = function() private$..dot$value,
@@ -350,7 +342,6 @@ descriptivesOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Clas
         ..hist = NA,
         ..dens = NA,
         ..bar = NA,
-        ..barCounts = NA,
         ..box = NA,
         ..violin = NA,
         ..dot = NA,
@@ -591,8 +582,6 @@ descriptivesBase <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
 #'   (continuous variables only)
 #' @param bar \code{TRUE} or \code{FALSE} (default), provide bar plots
 #'   (nominal, ordinal variables only)
-#' @param barCounts \code{TRUE} or \code{FALSE} (default), add counts to the
-#'   bar plots
 #' @param box \code{TRUE} or \code{FALSE} (default), provide box plots
 #'   (continuous variables only)
 #' @param violin \code{TRUE} or \code{FALSE} (default), provide violin plots
@@ -669,7 +658,6 @@ descriptives <- function(
     hist = FALSE,
     dens = FALSE,
     bar = FALSE,
-    barCounts = FALSE,
     box = FALSE,
     violin = FALSE,
     dot = FALSE,
@@ -743,7 +731,6 @@ descriptives <- function(
         hist = hist,
         dens = dens,
         bar = bar,
-        barCounts = barCounts,
         box = box,
         violin = violin,
         dot = dot,
