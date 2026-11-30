@@ -371,7 +371,7 @@ logRegBinResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                 clearWith=list(
                     "dep",
                     "blocks"),
-                visible="(dev || aic || bic || pseudoR2:r2mf || pseudoR2:r2cs || pseudoR2:r2n || modelTest)",
+                visible="(dev || aic || bic || pseudoR2:r2mf || pseudoR2:r2cs || pseudoR2:r2n || pseudoR2:r2t || modelTest)",
                 columns=list(
                     list(
                         `name`="model", 

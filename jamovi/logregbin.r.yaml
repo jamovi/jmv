@@ -10,7 +10,7 @@ items:
       clearWith:
         - dep
         - blocks
-      visible: (dev || aic || bic || pseudoR2:r2mf || pseudoR2:r2cs || pseudoR2:r2n || modelTest)
+      visible: (dev || aic || bic || pseudoR2:r2mf || pseudoR2:r2cs || pseudoR2:r2n || pseudoR2:r2t || modelTest)
 
       columns:
         - name: model
