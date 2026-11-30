@@ -18,7 +18,7 @@ children:
             name: vars
             isTarget: true
       - type: TargetLayoutBox
-        label: Split by
+        label: Split By
         children:
           - type: VariablesListBox
             name: splitBy
@@ -164,10 +164,10 @@ children:
                 children:
                   - type: CheckBox
                     name: se
-                    label: Std. error of Mean
+                    label: Std. error of mean
                   - type: CheckBox
                     name: ci
-                    label: Confidence interval for Mean
+                    label: Confidence interval for mean
                     style: inline
                     verticalAlignment: center
                     children:
