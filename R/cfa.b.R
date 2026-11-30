@@ -319,7 +319,6 @@ cfaClass <- R6::R6Class(
 
             for (i in seq_along(vars)) {
                 table$addColumn(name=jmvcore::toB64(vars[i]), title=vars[i], type='number')
-                table$addColumn(name=jmvcore::toB64(vars[i]), title=vars[i], type='number')
             }
 
             for (i in seq_along(vars)) {
