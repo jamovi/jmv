@@ -402,9 +402,7 @@ linRegClass <- R6::R6Class(
                         else
                             weights <- 'cells'
 
-                        suppressMessages({
-                            emmeans::emm_options(sep=",", parens="a^", cov.keep=1)
-
+                        suppressMessages(withEmmOptions({
                             mm <- try(
                                 emmeans::emmeans(
                                     model,
@@ -419,7 +417,7 @@ linRegClass <- R6::R6Class(
                             )
 
                             emmTable[[j]] <- try(as.data.frame(summary(mm)), silent = TRUE)
-                        })
+                        }, sep=",", parens="a^", cov.keep=1))
                     }
                 }
 
