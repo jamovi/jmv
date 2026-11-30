@@ -187,15 +187,6 @@ options:
             `TRUE` or `FALSE` (default), provide bar plots (nominal, ordinal
             variables only)
 
-    - name: barCounts
-      title: Counts
-      type: Bool
-      default: false
-      hidden: true
-      description:
-          R: >
-            `TRUE` or `FALSE` (default), add counts to the  bar plots
-
     - name: box
       title: Box plot
       type: Bool
