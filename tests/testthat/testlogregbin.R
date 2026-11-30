@@ -596,3 +596,20 @@ testthat::test_that("classification and AUC count frequency weights as cases", {
     testthat::expect_equal(measures[['sens']], 8 / 14)
     testthat::expect_equal(measures[['auc']], 172 / 224)
 })
+
+testthat::test_that("model fit table is shown when only Tjur's R2 is requested", {
+    # GIVEN a binary logistic regression
+    data <- data.frame(
+        y = factor(c("a", "b", "a", "b", "a", "b", "b", "a")),
+        x = c(1, 2, 3, 4, 5, 6, 7, 8)
+    )
+
+    # WHEN Tjur's R2 is the only model fit measure requested
+    results <- jmv::logRegBin(
+        data, dep="y", covs="x", blocks=list(list("x")),
+        dev=FALSE, aic=FALSE, bic=FALSE, modelTest=FALSE, pseudoR2="r2t"
+    )
+
+    # THEN the model fit table is visible
+    testthat::expect_true(results$modelFit$visible)
+})
