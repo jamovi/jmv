@@ -39,9 +39,7 @@ logRegBinOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
             rocPlot = FALSE,
             cutOff = 0.5,
             cutOffPlot = FALSE,
-            collin = FALSE,
-            boxTidwell = FALSE,
-            cooks = FALSE, ...) {
+            collin = FALSE, ...) {
 
             super$initialize(
                 package="jmv",
@@ -217,16 +215,6 @@ logRegBinOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                 "collin",
                 collin,
                 default=FALSE)
-            private$..boxTidwell <- jmvcore::OptionBool$new(
-                "boxTidwell",
-                boxTidwell,
-                default=FALSE,
-                hidden=TRUE)
-            private$..cooks <- jmvcore::OptionBool$new(
-                "cooks",
-                cooks,
-                default=FALSE,
-                hidden=TRUE)
             private$..predictOV <- jmvcore::OptionOutput$new(
                 "predictOV")
             private$..residsOV <- jmvcore::OptionOutput$new(
@@ -265,8 +253,6 @@ logRegBinOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
             self$.addOption(private$..cutOff)
             self$.addOption(private$..cutOffPlot)
             self$.addOption(private$..collin)
-            self$.addOption(private$..boxTidwell)
-            self$.addOption(private$..cooks)
             self$.addOption(private$..predictOV)
             self$.addOption(private$..residsOV)
             self$.addOption(private$..cooksOV)
@@ -303,8 +289,6 @@ logRegBinOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
         cutOff = function() private$..cutOff$value,
         cutOffPlot = function() private$..cutOffPlot$value,
         collin = function() private$..collin$value,
-        boxTidwell = function() private$..boxTidwell$value,
-        cooks = function() private$..cooks$value,
         predictOV = function() private$..predictOV$value,
         residsOV = function() private$..residsOV$value,
         cooksOV = function() private$..cooksOV$value),
@@ -340,8 +324,6 @@ logRegBinOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
         ..cutOff = NA,
         ..cutOffPlot = NA,
         ..collin = NA,
-        ..boxTidwell = NA,
-        ..cooks = NA,
         ..predictOV = NA,
         ..residsOV = NA,
         ..cooksOV = NA)
@@ -484,7 +466,6 @@ logRegBinResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                     active = list(
                         lrt = function() private$.items[["lrt"]],
                         coef = function() private$.items[["coef"]],
-                        dataSummary = function() private$.items[["dataSummary"]],
                         assump = function() private$.items[["assump"]],
                         emm = function() private$.items[["emm"]],
                         pred = function() private$.items[["pred"]]),
@@ -580,51 +561,7 @@ logRegBinResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                             self$add(R6::R6Class(
                                 inherit = jmvcore::Group,
                                 active = list(
-                                    cooks = function() private$.items[["cooks"]]),
-                                private = list(),
-                                public=list(
-                                    initialize=function(options) {
-                                        super$initialize(
-                                            options=options,
-                                            name="dataSummary",
-                                            title="Data Summary")
-                                        self$add(jmvcore::Table$new(
-                                            options=options,
-                                            name="cooks",
-                                            title="Cook's Distance",
-                                            rows=1,
-                                            visible="(cooks)",
-                                            clearWith=list(
-                                                "dep",
-                                                "blocks"),
-                                            columns=list(
-                                                list(
-                                                    `name`="mean", 
-                                                    `title`="Mean", 
-                                                    `type`="number"),
-                                                list(
-                                                    `name`="median", 
-                                                    `title`="Median", 
-                                                    `type`="number"),
-                                                list(
-                                                    `name`="sd", 
-                                                    `title`="SD", 
-                                                    `type`="number"),
-                                                list(
-                                                    `name`="min", 
-                                                    `title`="Min", 
-                                                    `type`="number", 
-                                                    `superTitle`="Range"),
-                                                list(
-                                                    `name`="max", 
-                                                    `title`="Max", 
-                                                    `type`="number", 
-                                                    `superTitle`="Range"))))}))$new(options=options))
-                            self$add(R6::R6Class(
-                                inherit = jmvcore::Group,
-                                active = list(
-                                    collin = function() private$.items[["collin"]],
-                                    boxTidwell = function() private$.items[["boxTidwell"]]),
+                                    collin = function() private$.items[["collin"]]),
                                 private = list(),
                                 public=list(
                                     initialize=function(options) {
@@ -653,34 +590,7 @@ logRegBinResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                                                 list(
                                                     `name`="tol", 
                                                     `title`="Tolerance", 
-                                                    `type`="number"))))
-                                        self$add(jmvcore::Table$new(
-                                            options=options,
-                                            name="boxTidwell",
-                                            title="Box-Tidwell Test for Linearity of the Logit",
-                                            visible="(boxTidwell)",
-                                            columns=list(
-                                                list(
-                                                    `name`="term", 
-                                                    `title`="Predictor", 
-                                                    `type`="text"),
-                                                list(
-                                                    `name`="est", 
-                                                    `title`="Estimate", 
-                                                    `type`="number"),
-                                                list(
-                                                    `name`="se", 
-                                                    `title`="SE", 
-                                                    `type`="number"),
-                                                list(
-                                                    `name`="z", 
-                                                    `title`="Z", 
-                                                    `type`="number"),
-                                                list(
-                                                    `name`="p", 
-                                                    `title`="p", 
-                                                    `type`="number", 
-                                                    `format`="zto,pvalue"))))}))$new(options=options))
+                                                    `type`="number"))))}))$new(options=options))
                             self$add(jmvcore::Array$new(
                                 options=options,
                                 name="emm",
@@ -975,10 +885,6 @@ logRegBinBase <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
 #'   plot
 #' @param collin \code{TRUE} or \code{FALSE} (default), provide VIF and
 #'   tolerance collinearity statistics
-#' @param boxTidwell \code{TRUE} or \code{FALSE} (default), provide
-#'   Box-Tidwell test for linearity of the logit
-#' @param cooks \code{TRUE} or \code{FALSE} (default), provide summary
-#'   statistics for the Cook's distance
 #' @return A results object containing:
 #' \tabular{llllll}{
 #'   \code{results$modelFit} \tab \tab \tab \tab \tab a table \cr
@@ -1031,9 +937,7 @@ logRegBin <- function(
     rocPlot = FALSE,
     cutOff = 0.5,
     cutOffPlot = FALSE,
-    collin = FALSE,
-    boxTidwell = FALSE,
-    cooks = FALSE) {
+    collin = FALSE) {
 
     if ( ! requireNamespace("jmvcore", quietly=TRUE))
         stop("logRegBin requires jmvcore to be installed (restart may be required)")
@@ -1083,9 +987,7 @@ logRegBin <- function(
         rocPlot = rocPlot,
         cutOff = cutOff,
         cutOffPlot = cutOffPlot,
-        collin = collin,
-        boxTidwell = boxTidwell,
-        cooks = cooks)
+        collin = collin)
 
     analysis <- logRegBinClass$new(
         options = options,
