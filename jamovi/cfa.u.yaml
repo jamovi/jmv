@@ -241,7 +241,7 @@ children:
           row: 0
         children:
           - type: Label
-            label: Post-Hoc Model Performance
+            label: Post Hoc Model Performance
             children:
               - type: CheckBox
                 name: corRes

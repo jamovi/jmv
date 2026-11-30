@@ -180,7 +180,7 @@ options:
             variances
 
     - name: phMethod
-      title: Post-Hoc Tests
+      title: Post Hoc Tests
       type: List
       options:
         - none
