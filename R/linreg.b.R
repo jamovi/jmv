@@ -857,7 +857,7 @@ linRegClass <- R6::R6Class(
                 table$setRow(rowKey='.RES', values = row)
 
                 if ( private$.getIsAliased()[[i]] )
-                    table$setNote("alias", .(SINGULAR_WARNING))
+                    table$setNote("alias", .("Linear model contains aliased coefficients (singular fit)"))
             }
         },
         .populateCoefTables = function() {
@@ -921,7 +921,7 @@ linRegClass <- R6::R6Class(
                     table$setRow(rowKey=jmvcore::composeTerm(term), values=row)
 
                     if ( private$.getIsAliased()[[i]] )
-                        table$setNote("alias", .(SINGULAR_WARNING))
+                        table$setNote("alias", .("Linear model contains aliased coefficients (singular fit)"))
                 }
             }
         },
@@ -1033,7 +1033,7 @@ linRegClass <- R6::R6Class(
                 }
 
                 if ( private$.getIsAliased()[[i]] )
-                    table$setNote("alias", .(SINGULAR_WARNING))
+                    table$setNote("alias", .("Linear model contains aliased coefficients (singular fit)"))
             }
         },
         .populateEmmTables = function() {
