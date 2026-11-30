@@ -538,6 +538,15 @@ pcaClass <- R6::R6Class(
                 nSub <- dim(self$dataProcessed)[1]
                 nVar <- dim(self$dataProcessed)[2]
 
+                # reuse the previous run's simulation, so that changing an
+                # unrelated option doesn't change the number of factors
+                extraction <- if (private$analysis == 'pca') 'pca' else self$options$extraction
+                state <- self$results$eigen$state
+                if ( ! is.null(state) && identical(state$simulated, list(nSub, nVar, extraction))) {
+                    private$.simEigenCI <- state$simEigenCI
+                    return(private$.simEigenCI)
+                }
+
                 # Simulate eigen values
                 simEigenList <- parallel::mclapply(1:nIter, function(XX) {
                     simData <- matrix(rnorm(nSub*nVar), nrow=nSub, ncol=nVar)
@@ -553,6 +562,8 @@ pcaClass <- R6::R6Class(
                 simEigenCI = apply(simEigen, 2, function(x) quantile(x,.95))
 
                 private$.simEigenCI <- simEigenCI
+                # kept on the always-present eigen group, as jmvcore's State element can't be created
+                self$results$eigen$setState(list(simulated=list(nSub, nVar, extraction), simEigenCI=simEigenCI))
             }
 
             return(private$.simEigenCI)
