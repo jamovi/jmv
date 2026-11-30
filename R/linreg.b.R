@@ -299,7 +299,7 @@ linRegClass <- R6::R6Class(
             return(cooksSummary)
         },
         .computeMahal = function() {
-            mahal <- vector(mode = "list", length(self$nModels))
+            mahal <- vector(mode = "list", self$nModels)
             data <- self$dataProcessed
             for (i in seq_along(self$models)) {
                 terms <- attr(self$models[[i]]$terms, "term.labels")
