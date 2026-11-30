@@ -39,8 +39,18 @@ cfaClass <- R6::R6Class(
         },
         modIndices = function() {
             if (is.null(private$.modIndices)) {
-                private$.modIndices <- lavaan::modificationIndices(
-                    self$model, sort.=FALSE, minimum.value=0
+                # e.g. an unidentified model gives a singular information matrix
+                private$.modIndices <- tryCatch(
+                    lavaan::modificationIndices(self$model, sort.=FALSE, minimum.value=0),
+                    error = function(e) {
+                        setAnalysisNotice(
+                            self,
+                            .("The modification indices could not be computed, for example because the model is not identified."),
+                            name="modIndicesError",
+                            type=jmvcore::NoticeType$WARNING
+                        )
+                        NA
+                    }
                 )
             }
 
@@ -81,8 +91,10 @@ cfaClass <- R6::R6Class(
                 private$.populateFitMeasuresTable()
                 private$.populateTestTable()
                 private$.populateCorResTable()
-                private$.populateResCovModTable()
-                private$.populateFactorLoadingsModTable()
+                if (self$options$mi) {
+                    private$.populateResCovModTable()
+                    private$.populateFactorLoadingsModTable()
+                }
                 private$.preparePathDiagram()
             }
         },
@@ -610,6 +622,8 @@ cfaClass <- R6::R6Class(
             highlight <- self$options$hlMI
 
             r <- self$modIndices
+            if ( ! is.data.frame(r))
+                return()
 
             varsMatrix <- private$estResCov
             varsMatrix <- abs(varsMatrix - 1)
@@ -653,6 +667,8 @@ cfaClass <- R6::R6Class(
             highlight <- self$options$hlMI
 
             r <- self$modIndices
+            if ( ! is.data.frame(r))
+                return()
 
             for (i in seq_along(vars)) {
 
