@@ -616,3 +616,17 @@ testthat::test_that("predicted values include cases with a missing dependent var
     testthat::expect_equal(names(predicted), c("1", "2", "3", "5", "6", "7", "8"))
     testthat::expect_equal(unname(predicted[["2"]]), plogis(-0.5966 + 0.1192 * 2), tolerance = 1e-3)
 })
+
+testthat::test_that("classification table title names the dependent variable", {
+    # GIVEN a binary dependent variable called 'outcome'
+    data <- data.frame(
+        outcome = factor(c("a", "b", "a", "b", "a", "b", "b", "a")),
+        x = c(1, 2, 3, 4, 5, 6, 7, 8)
+    )
+
+    # WHEN requesting the classification table
+    results <- jmv::logRegBin(data, dep="outcome", covs="x", blocks=list(list("x")), class=TRUE)
+
+    # THEN its title includes the variable name
+    testthat::expect_equal(results$models[[1]]$pred$class$title, "Classification Table – outcome")
+})
