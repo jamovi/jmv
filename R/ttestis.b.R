@@ -587,7 +587,7 @@ ttestISClass <- R6::R6Class(
             return(TRUE)
         },
         .sourcifyOption = function(option) {
-            if (option$name %in% c('deps', 'group'))
+            if (option$name %in% c('vars', 'group'))
                 return('')
             super$.sourcifyOption(option)
         },
