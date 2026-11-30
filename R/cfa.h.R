@@ -277,7 +277,7 @@ cfaResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                         `visible`="(estTest)"),
                     list(
                         `name`="stdEst", 
-                        `title`="Stand. Estimate", 
+                        `title`="Std. Estimate", 
                         `type`="number", 
                         `visible`="(stdEst)"))))
             self$add(R6::R6Class(
@@ -343,7 +343,7 @@ cfaResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                                     `visible`="(estTest)"),
                                 list(
                                     `name`="stdEst", 
-                                    `title`="Stand. Estimate", 
+                                    `title`="Std. Estimate", 
                                     `type`="number", 
                                     `visible`="(stdEst)"))))
                         self$add(jmvcore::Table$new(
@@ -393,7 +393,7 @@ cfaResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                                     `visible`="(estTest)"),
                                 list(
                                     `name`="stdEst", 
-                                    `title`="Stand. Estimate", 
+                                    `title`="Std. Estimate", 
                                     `type`="number", 
                                     `visible`="(stdEst)"))))}))$new(options=options))
             self$add(R6::R6Class(
@@ -459,7 +459,7 @@ cfaResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                                     `visible`="(estTest)"),
                                 list(
                                     `name`="stdEst", 
-                                    `title`="Stand. Estimate", 
+                                    `title`="Std. Estimate", 
                                     `type`="number", 
                                     `visible`="(stdEst)"))))
                         self$add(jmvcore::Table$new(
@@ -509,7 +509,7 @@ cfaResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                                     `visible`="(estTest)"),
                                 list(
                                     `name`="stdEst", 
-                                    `title`="Stand. Estimate", 
+                                    `title`="Std. Estimate", 
                                     `type`="number", 
                                     `visible`="(stdEst)"))))}))$new(options=options))
             self$add(R6::R6Class(
