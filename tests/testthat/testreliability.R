@@ -125,3 +125,17 @@ testthat::test_that('Error is thrown when a single row is left after missing val
         fixed=TRUE
     )
 })
+
+testthat::test_that("omega if item dropped is empty with two items", {
+    # GIVEN a scale of only two items
+    data <- data.frame(
+        a = c(1, 2, 3, 4, 5, 2, 3, 4),
+        b = c(2, 2, 3, 5, 4, 1, 3, 5)
+    )
+
+    # WHEN requesting omega if item dropped
+    results <- jmv::reliability(data, vars=c("a", "b"), omegaItems=TRUE)
+
+    # THEN it is not computed, since a single remaining item has no omega
+    testthat::expect_equal(results$items$asDF$omega, c(NaN, NaN))
+})
