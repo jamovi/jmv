@@ -417,7 +417,6 @@ items:
                 height: 400
                 renderFun: .rocPlot
                 visible: (rocPlot)
-                refs: ROCR
                 requiresData: true
                 clearWith:
                   - dep

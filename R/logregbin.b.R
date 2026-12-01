@@ -395,18 +395,15 @@ logRegBinClass <- if (requireNamespace('jmvcore')) R6::R6Class(
             }
             return(class)
         },
-        .rocPrediction = function(i) {
-            # ROCR has no weights argument, so repeat each row by its integer weight
-            w <- self$models[[i]]$prior.weights
-            ROCR::prediction(rep(self$fitted[[i]], w), rep(self$models[[i]]$y, w))
+        .rocCurve = function(i) {
+            # frequency weights count as whole cases (as when rows were repeated)
+            w <- trunc(self$models[[i]]$prior.weights)
+            rocCurve(self$fitted[[i]], self$models[[i]]$y, w)
         },
         .computeAUC = function() {
             AUC <- list()
             for (i in seq_along(self$models)) {
-                pred <- private$.rocPrediction(i)
-                perf <- ROCR::performance(pred, measure = "auc")
-
-                AUC[[i]] <- unlist(perf@y.values)
+                AUC[[i]] <- rocAUC(private$.rocCurve(i))
             }
             return(AUC)
         },
@@ -1212,11 +1209,8 @@ logRegBinClass <- if (requireNamespace('jmvcore')) R6::R6Class(
             if (is.null(image$state))
                 return(FALSE)
 
-            prob <- predict(self$models[[image$state]], type=c("response"))
-            pred <- private$.rocPrediction(image$state)
-            perf <- ROCR::performance(pred, measure = "tpr", x.measure = "fpr")
-
-            df <- data.frame(x=unlist(perf@x.values), y=unlist(perf@y.values))
+            roc <- private$.rocCurve(image$state)
+            df <- data.frame(x=roc$fpr, y=roc$tpr)
 
             p <- ggplot(data=df, aes(x=x, y=y)) +
                 geom_abline(slope=1, intercept=0, colour=theme$color[1]) +
@@ -1239,13 +1233,11 @@ logRegBinClass <- if (requireNamespace('jmvcore')) R6::R6Class(
                 return(FALSE)
 
             cutOff <- self$options$cutOff
-            pred <- private$.rocPrediction(image$state)
+            roc <- private$.rocCurve(image$state)
 
-            perf <- ROCR::performance(pred, "sens", "spec")
-
-            cutoff <- perf@alpha.values[[1]]
-            sens <- perf@y.values[[1]]
-            spec <- perf@x.values[[1]]
+            cutoff <- roc$cutoff
+            sens <- roc$tpr
+            spec <- 1 - roc$fpr
 
             cutoff[cutoff == Inf] <- 1
             cutoff[cutoff == -Inf] <- -1
