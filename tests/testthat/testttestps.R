@@ -144,3 +144,105 @@ testthat::test_that("ttestPS: Shapiro-Wilk footnote with more than 5000 pairs", 
     testthat::expect_true(is.nan(cell$value))
     testthat::expect_equal(unlist(cell$footnotes), "Too many observations (N > 5000) to compute statistic")
 })
+
+# Six pairs, used by the tests below:
+#   pre:  5, 4.5, 5, 8.5, 5.5, 9   mean 6.25, sum of squares 19.375, variance 3.875
+#   post: 4, 5,   3, 6,   2.5, 5   mean 4.25, sum of squares 8.875,  variance 1.775
+#   differences pre - post: 1, -0.5, 2, 2.5, 3, 4
+#     mean 2, sum of squares 12.5, variance 2.5
+#     no zeros, and no two the same size
+prePost <- data.frame(
+    pre = c(5, 4.5, 5, 8.5, 5.5, 9),
+    post = c(4, 5, 3, 6, 2.5, 5)
+)
+
+testthat::test_that("ttestPS: footnote for infinite values", {
+    # GIVEN a pair with an infinite value
+    data <- data.frame(pre = c(5, 4.5, Inf, 8.5, 5.5, 9), post = prePost$post)
+
+    # WHEN the paired t-test is run
+    r <- jmv::ttestPS(data, pairs = prePostPair)
+
+    # THEN t is NaN, with a footnote
+    cell <- r$ttest$getCell(rowNo = 1, "stat[stud]")
+    testthat::expect_true(is.nan(cell$value))
+    testthat::expect_equal(unlist(cell$footnotes), "One or both variables contain infinite values")
+})
+
+testthat::test_that("ttestPS: Wilcoxon footnote for infinite values", {
+    # GIVEN a pair with an infinite value
+    data <- data.frame(pre = c(5, 4.5, Inf, 8.5, 5.5, 9), post = prePost$post)
+
+    # WHEN the Wilcoxon signed-rank test is run
+    r <- jmv::ttestPS(data, pairs = prePostPair, students = FALSE, wilcoxon = TRUE)
+
+    # THEN W is NaN, with a footnote
+    cell <- r$ttest$getCell(rowNo = 1, "stat[wilc]")
+    testthat::expect_true(is.nan(cell$value))
+    testthat::expect_equal(unlist(cell$footnotes), "One or both variables contain infinite values")
+})
+
+testthat::test_that("ttestPS: footnote when every difference is zero", {
+    # GIVEN two identical variables
+    data <- data.frame(pre = prePost$pre, post = prePost$pre)
+
+    # WHEN the paired t-test is run
+    r <- jmv::ttestPS(data, pairs = prePostPair)
+
+    # THEN t is NaN, with a footnote
+    cell <- r$ttest$getCell(rowNo = 1, "stat[stud]")
+    testthat::expect_true(is.nan(cell$value))
+    testthat::expect_equal(unlist(cell$footnotes), "All observations are tied")
+})
+
+testthat::test_that("ttestPS: Wilcoxon footnote when every difference is zero", {
+    # GIVEN two identical variables
+    data <- data.frame(pre = prePost$pre, post = prePost$pre)
+
+    # WHEN the Wilcoxon signed-rank test is run
+    r <- jmv::ttestPS(data, pairs = prePostPair, students = FALSE, wilcoxon = TRUE)
+
+    # THEN W is NaN, with a footnote
+    cell <- r$ttest$getCell(rowNo = 1, "stat[wilc]")
+    testthat::expect_true(is.nan(cell$value))
+    testthat::expect_equal(unlist(cell$footnotes), "All observations are tied")
+})
+
+testthat::test_that("ttestPS: Bayes factor footnote when every difference is zero", {
+    # GIVEN two identical variables
+    data <- data.frame(pre = prePost$pre, post = prePost$pre)
+
+    # WHEN the Bayes factor is requested
+    r <- jmv::ttestPS(data, pairs = prePostPair, students = FALSE, bf = TRUE)
+
+    # THEN BF10 is NaN, with a footnote
+    cell <- r$ttest$getCell(rowNo = 1, "stat[bf]")
+    testthat::expect_true(is.nan(cell$value))
+    testthat::expect_equal(unlist(cell$footnotes), "All observations are tied")
+})
+
+testthat::test_that("ttestPS: footnote when every difference is the same", {
+    # GIVEN post is always pre - 1
+    data <- data.frame(pre = prePost$pre, post = prePost$pre - 1)
+
+    # WHEN the paired t-test is run
+    r <- jmv::ttestPS(data, pairs = prePostPair)
+
+    # THEN t is NaN, with a footnote
+    cell <- r$ttest$getCell(rowNo = 1, "stat[stud]")
+    testthat::expect_true(is.nan(cell$value))
+    testthat::expect_equal(unlist(cell$footnotes), "All observations are tied")
+})
+
+testthat::test_that("ttestPS: Wilcoxon footnote when a variable has no observations", {
+    # GIVEN a variable whose values are all missing
+    data <- data.frame(pre = c(NA, NA, NA), post = c(1, 2, 3))
+
+    # WHEN the Wilcoxon signed-rank test is run
+    r <- jmv::ttestPS(data, pairs = prePostPair, students = FALSE, wilcoxon = TRUE)
+
+    # THEN W is NaN, with a footnote
+    cell <- r$ttest$getCell(rowNo = 1, "stat[wilc]")
+    testthat::expect_true(is.nan(cell$value))
+    testthat::expect_equal(unlist(cell$footnotes), "One or both variables contain no observations")
+})
