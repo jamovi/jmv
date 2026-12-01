@@ -145,7 +145,53 @@ testthat::test_that("partial correlation handles collinear control variables", {
     matrix <- results$matrix
     testthat::expect_equal(matrix$getCell(rowKey="b", "a[r]")$value, -0.4655, tolerance = 1e-4)
 
+    # AND p only counts c1 in the df, so it equals that of controlling for c1 alone
+    alone <- jmv::corrPart(data, vars=c("a", "b"), controls="c1")$matrix
+    testthat::expect_equal(
+        matrix$getCell(rowKey="b", "a[rp]")$value,
+        alone$getCell(rowKey="b", "a[rp]")$value
+    )
+
     # AND a note warns that some variables are perfectly related
+    testthat::expect_match(matrix$notes$singular$note, "perfectly related")
+})
+
+testthat::test_that("redundant controls are found whatever the units", {
+    # GIVEN a control c3 = c1 + c2, with all variables in small units
+    data <- data.frame(
+        x = c(2, 4, 3, 6, 5, 8, 7, 9, 6, 10),
+        y = c(1, 3, 4, 4, 6, 5, 8, 7, 9, 9),
+        c1 = c(5, 3, 6, 2, 7, 4, 8, 3, 9, 5),
+        c2 = c(1, 2, 2, 3, 3, 4, 4, 5, 5, 6)
+    )
+    data$c3 <- data$c1 + data$c2
+    small <- data / 100
+
+    # WHEN controlling for all three
+    matrix <- jmv::corrPart(small, vars=c("x", "y"), controls=c("c1", "c2", "c3"))$matrix
+
+    # THEN the results equal SPSS's partial correlation controlling for
+    # c1 and c2 (r = .052, p = .902, df = 6), with the note
+    testthat::expect_equal(matrix$getCell(rowKey="y", "x[r]")$value, 0.0521, tolerance=1e-3)
+    testthat::expect_equal(matrix$getCell(rowKey="y", "x[rp]")$value, 0.902, tolerance=1e-3)
+    testthat::expect_match(matrix$notes$singular$note, "perfectly related")
+})
+
+testthat::test_that("a variable fully explained by the controls has no partial correlation", {
+    # GIVEN x = 2 * c1 - c2
+    data <- data.frame(
+        y = c(1, 3, 4, 4, 6, 5, 8, 7, 9, 9),
+        c1 = c(5, 3, 6, 2, 7, 4, 8, 3, 9, 5),
+        c2 = c(1, 2, 2, 3, 3, 4, 4, 5, 5, 6)
+    )
+    data$x <- 2 * data$c1 - data$c2
+
+    # WHEN controlling for c1 and c2
+    matrix <- jmv::corrPart(data, vars=c("x", "y"), controls=c("c1", "c2"))$matrix
+
+    # THEN r and p are not available (rather than an arbitrary value or p = 1)
+    testthat::expect_true(is.nan(matrix$getCell(rowKey="y", "x[r]")$value))
+    testthat::expect_true(is.nan(matrix$getCell(rowKey="y", "x[rp]")$value))
     testthat::expect_match(matrix$notes$singular$note, "perfectly related")
 })
 

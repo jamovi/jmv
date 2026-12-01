@@ -231,7 +231,7 @@ corrPartClass <- R6::R6Class(
             if (singular) {
                 matrix$setNote(
                     'singular',
-                    .('Some variables are perfectly related to each other (for example, a control variable that is a multiple or sum of other variables), so the results may be unreliable. Consider removing redundant variables.')
+                    .('Some variables are perfectly related to each other (for example, a control variable that is a multiple or sum of other variables). Redundant control variables are ignored, and correlations of variables that the controls fully explain are not available.')
                 )
             } else {
                 matrix$setNote('singular', NULL)
@@ -272,8 +272,8 @@ corrPartClass <- R6::R6Class(
             else
                 rdta = cbind(var1, var2, data[, controls])
 
-            results <- replicate(nResR, list(r = NaN, rp = 1, rho = NaN, rhop = 1,
-                                             tau = NaN, taup = 1, n = nSubj, singular = FALSE))
+            results <- replicate(nResR, list(r = NaN, rp = NaN, rho = NaN, rhop = NaN,
+                                             tau = NaN, taup = NaN, n = nSubj, singular = FALSE))
 
             suppressWarnings({
                 for (method in c('pearson', 'spearman', 'kendall')) {
@@ -284,9 +284,15 @@ corrPartClass <- R6::R6Class(
                     try({
                         # the following code took some inspiration from the ppcor-package
                         # (https://cran.r-project.org/web/packages/ppcor)
-                        # calculate covariance matrix and invert it
-                        cvx  <- cov(rdta, method = method)
-                        if (det(cvx) < .Machine$double.eps) {
+                        # calculate the correlation matrix and invert it; the
+                        # correlations don't depend on the variables' units,
+                        # so neither does finding redundant variables (rank)
+                        cvx  <- cov2cor(cov(rdta, method = method))
+                        ctrl <- seq_len(nCtrV) + 2
+                        rank <- function(i) qr(cvx[i, i, drop = FALSE])$rank
+                        # the number of controls that aren't redundant, for the df
+                        nCtrR <- rank(ctrl)
+                        if (rank(seq_len(ncol(cvx))) < ncol(cvx)) {
                             icvx = MASS::ginv(cvx)
                             results['singular', ] <- TRUE
                         } else
@@ -307,6 +313,11 @@ corrPartClass <- R6::R6Class(
                             results[[statNm, 2]] <- spcor[2, 1]
                         }
 
+                        # a variable that the controls explain fully has no
+                        # (semi-)partial correlation
+                        if (rank(c(1, ctrl)) == nCtrR || rank(c(2, ctrl)) == nCtrR)
+                            results[statNm, ] <- NaN
+
                         # assign p-value
                         # repeated depending on whether it is a semi-partial correlation (nResR = 2) or not (nResR = 1)
                         for (i in 1:nResR) {
@@ -314,15 +325,15 @@ corrPartClass <- R6::R6Class(
                             # directed hypotheses use the upper ('pos') or lower ('neg') tail of the signed statistic
                             if (hyp == 'corr') {
                                 if (method == 'kendall') {
-                                    results[paste0(statNm, 'p'), i] <- 2 * pnorm(-abs(results[[statNm, i]] / sqrt(2 * (2 * (nSubj - nCtrV) + 5) / (9 * (nSubj - nCtrV) *  (nSubj - 1 - nCtrV)))))
+                                    results[paste0(statNm, 'p'), i] <- 2 * pnorm(-abs(results[[statNm, i]] / sqrt(2 * (2 * (nSubj - nCtrR) + 5) / (9 * (nSubj - nCtrR) *  (nSubj - 1 - nCtrR)))))
                                 } else {
-                                    results[paste0(statNm, 'p'), i] <- 2 * pt(-abs(results[[statNm, i]] * sqrt((nSubj - 2 - nCtrV) / (1 - results[[statNm, i]] ^ 2))), (nSubj - 2 - nCtrV))
+                                    results[paste0(statNm, 'p'), i] <- 2 * pt(-abs(results[[statNm, i]] * sqrt((nSubj - 2 - nCtrR) / (1 - results[[statNm, i]] ^ 2))), (nSubj - 2 - nCtrR))
                                 }
                             } else {
                                 if (method == 'kendall') {
-                                    results[paste0(statNm, 'p'), i] <- pnorm(results[[statNm, i]] / sqrt(2 * (2 * (nSubj - nCtrV) + 5) / (9 * (nSubj - nCtrV) *  (nSubj - 1 - nCtrV))), lower.tail = hyp == 'neg')
+                                    results[paste0(statNm, 'p'), i] <- pnorm(results[[statNm, i]] / sqrt(2 * (2 * (nSubj - nCtrR) + 5) / (9 * (nSubj - nCtrR) *  (nSubj - 1 - nCtrR))), lower.tail = hyp == 'neg')
                                 } else {
-                                    results[paste0(statNm, 'p'), i] <- pt(results[[statNm, i]] * sqrt((nSubj - 2 - nCtrV) / (1 - results[[statNm, i]] ^ 2)), (nSubj - 2 - nCtrV), lower.tail = hyp == 'neg')
+                                    results[paste0(statNm, 'p'), i] <- pt(results[[statNm, i]] * sqrt((nSubj - 2 - nCtrR) / (1 - results[[statNm, i]] ^ 2)), (nSubj - 2 - nCtrR), lower.tail = hyp == 'neg')
                                 }
                             }
                         }
