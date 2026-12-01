@@ -45,7 +45,6 @@ Imports:
     dplyr,
     magrittr,
     matrixStats,
-    Hmisc,
     reshape2,
     rlang
 Suggests:
