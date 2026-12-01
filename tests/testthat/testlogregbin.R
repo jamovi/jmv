@@ -613,3 +613,44 @@ testthat::test_that("model fit table is shown when only Tjur's R2 is requested",
     # THEN the model fit table is visible
     testthat::expect_true(results$modelFit$visible)
 })
+
+# Twenty cases, 9 no and 11 yes, with two covariates and a factor with
+# groups of 6 (a), 5 (b) and 9 (c), used by the tests below
+#   mean x1 3.095, mean x2 5.5
+lbData <- data.frame(
+    y = factor(
+        c("yes", "no", "no", "no", "yes", "no", "yes", "yes", "no", "yes",
+          "no", "yes", "no", "no", "yes", "yes", "yes", "no", "yes", "yes"),
+        levels = c("no", "yes")
+    ),
+    x1 = c(1.2, 2.5, 3.1, 1.8, 4.0, 2.2, 3.6, 2.9, 1.5, 4.4, 3.3, 2.0, 5.1, 2.7, 3.9, 4.6, 3.0, 1.9, 4.8, 3.4),
+    x2 = c(3, 5, 4, 6, 7, 2, 5, 8, 4, 6, 3, 7, 6, 5, 9, 4, 6, 8, 7, 5),
+    f = factor(c("a", "b", "c", "a", "c", "b", "a", "c", "b", "c", "a", "c", "b", "c", "a", "c", "b", "c", "a", "c"))
+)
+
+# y (reference no) on x1, x2 and f (reference a), in one block
+runFull <- function(data = lbData, ...) {
+    jmv::logRegBin(
+        data,
+        dep = "y",
+        covs = c("x1", "x2"),
+        factors = "f",
+        blocks = list(list("x1", "x2", "f")),
+        refLevels = list(list(var = "y", ref = "no"), list(var = "f", ref = "a")),
+        ...
+    )
+}
+
+testthat::test_that("logRegBin: collinearity statistics with a factor", {
+    # GIVEN y on x1, x2 and f
+    # WHEN collinearity statistics are requested
+    r <- runFull(collin = TRUE)
+    collin <- r$models[[1]]$assump$collin
+
+    # THEN a covariate's VIF is still its VIF, as without the factor, and the
+    # factor's is the generalized VIF of its 2 dummies
+    #   Reference: car::vif(glm(y ~ x1 + x2 + f, binomial)) (GVIF) in car 3.1.5
+    testthat::expect_equal(cellValue(collin, 1, "vif"), 1.073219, tolerance = 1e-6)
+    testthat::expect_equal(cellValue(collin, 1, "tol"), 1 / 1.073219, tolerance = 1e-6)
+    testthat::expect_equal(cellValue(collin, 3, "vif"), 1.188153, tolerance = 1e-6)
+})
