@@ -314,9 +314,10 @@ testthat::test_that("lavaan warnings are shown in a notice", {
         resCov=NULL
     )
 
-    # THEN a notice above the results passes on lavaan's warning
+    # THEN a (plain) warning notice above the results passes on lavaan's warning
     notice <- results[[1]]
-    testthat::expect_equal(notice$name, "warningMessage")
+    testthat::expect_equal(notice$name, "lavaanWarning")
+    testthat::expect_equal(notice$type, jmvcore::NoticeType$WARNING)
     content <- gsub("[[:space:]]+", " ", notice$asString())
     testthat::expect_match(content, "results may be unreliable")
     testthat::expect_match(content, "variances are negative")
@@ -342,5 +343,10 @@ testthat::test_that("cfa gives results for an unidentified model instead of cras
         testthat::expect_equal(
             any(grepl("modification indices could not be computed", contents)), mi
         )
+
+        # AND each notice is a plain warning with its own name
+        names <- sapply(notices, function(x) x$name)
+        testthat::expect_equal(anyDuplicated(names), 0)
+        testthat::expect_true(all(sapply(notices, function(x) x$type) == jmvcore::NoticeType$WARNING))
     }
 })
