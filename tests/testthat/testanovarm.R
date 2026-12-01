@@ -603,3 +603,38 @@ testthat::test_that("eta squared counts the subjects error once with several bs 
     testthat::expect_equal(bs$eta[1], 27.5625 / 77.4375)
     testthat::expect_equal(rm[["eta[none]"]][1], 22.5625 / 77.4375)
 })
+
+testthat::test_that("omega squared is computed for within and between subjects effects", {
+    # GIVEN a 3 (time) x 2 (between) design with 6 subjects
+    data <- data.frame(
+        g = factor(rep(c("a", "b"), each=3)),
+        t1 = c(3, 4, 5, 4, 6, 7),
+        t2 = c(5, 5, 7, 6, 9, 9),
+        t3 = c(6, 7, 8, 8, 10, 12)
+    )
+
+    # WHEN omega squared is requested
+    r <- jmv::anovaRM(
+        data = data,
+        rm = list(list(label="time", levels=c("t1", "t2", "t3"))),
+        rmCells = list(
+            list(measure="t1", cell="t1"),
+            list(measure="t2", cell="t2"),
+            list(measure="t3", cell="t3")
+        ),
+        bs = "g",
+        rmTerms = list("time"),
+        bsTerms = list("g"),
+        effectSize = "omega",
+        spherCorr = c("none", "GG")
+    )
+    bs <- r$bsTable$asDF
+    rm <- r$rmTable$asDF
+
+    # THEN omega squared is (SS - df * MS error) / (SS total + MS subjects),
+    # as effectsize::omega_squared() (and JASP), for both tables, and the
+    # sphericity corrections don't change it
+    testthat::expect_equal(rm[["omega[none]"]][1:2], c(0.410592, 0.009681), tolerance=1e-5)
+    testthat::expect_equal(rm[["omega[GG]"]][1:2], rm[["omega[none]"]][1:2])
+    testthat::expect_equal(bs$omega[1], 0.190205, tolerance=1e-5)
+})

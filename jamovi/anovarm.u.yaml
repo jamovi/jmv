@@ -81,7 +81,6 @@ children:
                 type: CheckBox
                 optionPart: omega
                 optionName: effectSize
-                stage: 3
       - type: LayoutBox
         cell:
           column: 1
