@@ -273,7 +273,7 @@ descriptivesClass <- R6::R6Class(
                 column <- jmvcore::toNumeric(column)
 
                 stats[['mean']] <- matrixStats::weightedMean(column, weights)
-                stats[['median']] <- matrixStats::weightedMedian(column, weights)
+                stats[['median']] <- wtdQuantile(column, weights=weights, probs=.5)
                 stats[['sum']] <- sum(column * weights)
                 stats[['sd']] <- matrixStats::weightedSd(column, weights)
                 stats[['variance']] <- matrixStats::weightedVar(column, weights)

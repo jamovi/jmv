@@ -601,3 +601,15 @@ testthat::test_that("weighted quantiles treat the weights as frequencies", {
     testthat::expect_equal(q, unname(quantile(c(1, 2, 2, 4, 4, 4, 5, 5, 5, 5), c(0, .25, .5, .75, 1))))
     testthat::expect_equal(q, c(1, 2.5, 4, 5, 5))
 })
+
+testthat::test_that("weighted median is the median of the data repeated by the weights", {
+    # GIVEN the values 1 to 4 with weights 3, 1, 1, 1, i.e. the data 1 1 1 2 3 4
+    df <- data.frame(x = 1:4)
+    attr(df, "jmv-weights") <- c(3, 1, 1, 1)
+
+    # WHEN the median is calculated
+    desc <- jmv::descriptives(data = df, vars = "x", median = TRUE)
+
+    # THEN it is the median of that data: (1 + 2) / 2
+    testthat::expect_equal(desc$descriptives$asDF[["x[median]"]], 1.5)
+})
