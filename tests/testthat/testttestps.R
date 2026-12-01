@@ -60,7 +60,7 @@ testthat::test_that('All options in the ttestPS work (sunny)', {
 
     testthat::expect_equal(c(0.356, -8.945), ttestTable[['md[wilc]']], tolerance = 0.02)
 
-    testthat::expect_equal(c(0.105, 1.843), ttestTable[['sed[wilc]']], tolerance = 1e-3)
+    testthat::expect_true(all(is.na(ttestTable[['sed[wilc]']])))
     testthat::expect_equal(c(0.145, -12.849), ttestTable[['cil[wilc]']], tolerance = 1e-3)
     testthat::expect_equal(c(0.561, -4.998), ttestTable[['ciu[wilc]']], tolerance = 1e-3)
     testthat::expect_equal(c(0.373, -0.501), ttestTable[['es[wilc]']], tolerance = 1e-3)
@@ -228,4 +228,17 @@ testthat::test_that("ttestPS: Wilcoxon footnote when a variable has no observati
     cell <- r$ttest$getCell(rowNo = 1, "stat[wilc]")
     testthat::expect_true(is.nan(cell$value))
     testthat::expect_equal(unlist(cell$footnotes), "One or both variables contain no observations")
+})
+
+testthat::test_that("ttestPS: the Hodges-Lehmann estimate has no standard error", {
+    # GIVEN six pairs
+    # WHEN the Wilcoxon test is run with the estimate
+    r <- jmv::ttestPS(prePost, pairs = prePostPair, students = FALSE, wilcoxon = TRUE, meanDiff = TRUE)
+
+    # THEN the estimate is shown
+    testthat::expect_equal(cellValue(r$ttest, 1, "md[wilc]"), 2, tolerance = 1e-6)
+
+    # BUT not the paired t-test's standard error, which belongs to the mean
+    # difference (as for the Mann-Whitney U in ttestIS)
+    testthat::expect_equal(cellValue(r$ttest, 1, "sed[wilc]"), "")
 })
