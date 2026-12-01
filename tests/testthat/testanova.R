@@ -469,3 +469,53 @@ testthat::test_that("Cohen's d follows the direction of reversed post hoc compar
     testthat::expect_equal(row$d, 3)
     testthat::expect_true(row$dlower < 3 && row$dupper > 3)
 })
+
+# A 2 x 2 design with unequal cell sizes, so the types of sums of squares
+# differ, used for the two-way tests:
+#   a1 b1: 1, 3        n 2, mean 2
+#   a1 b2: 4, 5, 6     n 3, mean 5
+#   a2 b1: 5, 6, 7     n 3, mean 6
+#   a2 b2: 9 to 12     n 4, mean 10.5
+#   residual SS 2 + 2 + 2 + 5 = 11 on 8 df, total SS 122.9167
+twoWay <- data.frame(
+    score = c(1, 3, 4, 5, 6, 5, 6, 7, 9, 10, 11, 12),
+    a = factor(rep(c("a1", "a2"), c(5, 7))),
+    b = factor(c("b1", "b1", "b2", "b2", "b2", "b1", "b1", "b1", "b2", "b2", "b2", "b2"))
+)
+
+testthat::test_that("ANOVA: eta squared divides by the sum of the table's SS", {
+    # GIVEN a 2 x 2 design with unequal cell sizes, where the type 3 sums of
+    # squares (63.70588, 39.70588, 1.588235 and 11) add up to 116, not the
+    # total SS of 122.9167
+    # WHEN eta squared and omega squared are requested
+    r <- jmv::ANOVA(twoWay, dep = "score", factors = c("a", "b"), effectSize = c("eta", "omega"))
+
+    # THEN eta squared for a divides by the sum of the table's SS, as JASP,
+    # effectsize and pingouin do (SAS divides by the total SS instead)
+    #   63.70588 / 116 = 0.5491886
+    #   Reference: eta_squared(car::Anova(lm(score ~ a * b), type = 3),
+    #   partial = FALSE) in effectsize 1.0.3, and pingouin.anova(ss_type = 3,
+    #   effsize = "n2") in pingouin 0.7.0
+    testthat::expect_equal(cellValue(r$main, 1, "etaSq"), 0.5491886, tolerance = 1e-6)
+
+    # AND so does omega squared
+    #   (63.70588 - 1 * 11/8) / (116 + 11/8) = 0.5310405
+    #   Reference: omega_squared(..., partial = FALSE) in effectsize 1.0.3
+    testthat::expect_equal(cellValue(r$main, 1, "omegaSq"), 0.5310405, tolerance = 1e-6)
+})
+
+testthat::test_that("ANOVA: overall model test", {
+    # GIVEN a 2 x 2 design with unequal cell sizes
+    # WHEN the overall model test is requested
+    r <- jmv::ANOVA(twoWay, dep = "score", factors = c("a", "b"), modelTest = TRUE)
+
+    # THEN its SS is the total SS minus the residual SS, on 3 df
+    #   SS = 122.9167 - 11 = 111.9167
+    #   Reference: UNIANOVA score BY a b /DESIGN=a b a*b (Corrected Model) in SPSS 31
+    testthat::expect_equal(cellValue(r$main, ".", "ss"), 111.9167, tolerance = 1e-6)
+    testthat::expect_equal(cellValue(r$main, ".", "df"), 3)
+
+    # AND F is its MS over the residual MS
+    #   F = (111.9167 / 3) / (11 / 8) = 27.13131
+    testthat::expect_equal(cellValue(r$main, ".", "F"), 27.13131, tolerance = 1e-6)
+})
