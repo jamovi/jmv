@@ -68,9 +68,22 @@ ttestPSClass <- R6::R6Class(
                 d <- (m1-m2)/pooledSD #Cohen's d
                 dCI <- cohensDCI(d, n1=n, alpha=confIntES)
 
+                # t.test() gives NaN without an error for these, and
+                # wilcox.test() and ttestBF() fail with unclear messages
+                allTied <- n > 1 && all(column1 - column2 == 0, na.rm=TRUE)
+                hasInf <- any(is.infinite(column1)) || any(is.infinite(column2))
+
                 if (is.factor(column1) || is.factor(column2)) {
                     stud <- createError(.('One or both variables are not numeric'))
                     wilc <- createError(.('One or both variables are not numeric'))
+                }
+                else if (hasInf) {
+                    stud <- createError(.('One or both variables contain infinite values'))
+                    wilc <- stud
+                }
+                else if (allTied) {
+                    stud <- createError(.('All observations are tied'))
+                    wilc <- stud
                 }
                 else {
                     stud <- try(t.test(column1, column2, paired=TRUE, conf.level=confInt, alternative=Ha), silent=TRUE)
@@ -130,6 +143,8 @@ ttestPSClass <- R6::R6Class(
                         message <- .('One or both variables do not contain enough observations')
                     else if (message == 'missing value where TRUE/FALSE needed')
                         message <- .('One or both variables contain infinite values')
+                    else if (message == 'data are essentially constant')
+                        message <- .('All observations are tied')
 
                     ttestTable$addFootnote(rowKey=pair, 'stat[stud]', message)
                 }
@@ -178,13 +193,13 @@ ttestPSClass <- R6::R6Class(
                         "ciues[wilc]"=''))
 
                     message <- extractErrorMessage(wilc)
-                    if (message == "not enough 'x' observations")
+                    if (startsWith(message, "not enough"))
                         message <- .('One or both variables do not contain enough observations')
                     else if (message == 'missing value where TRUE/FALSE needed')
                         message <- .('One or both variables contain infinite values')
                     else if (message == 'cannot compute confidence interval when all observations are tied')
                         message <- .('All observations are tied')
-                    else if (message == "'y' must be numeric")
+                    else if (message %in% c("'x' must be numeric", "'y' must be numeric"))
                         message <- .('One or both variables contain no observations')
 
                     ttestTable$addFootnote(rowKey=pair, 'stat[wilc]', message)
@@ -242,8 +257,10 @@ ttestPSClass <- R6::R6Class(
 
                     if (is.factor(column1) || is.factor(column2)) {
                         res <- createError(.('One or both variables are not numeric'))
-                    } else if (any(is.infinite(column1)) || any(is.infinite(column2))) {
+                    } else if (hasInf) {
                         res <- createError(.('One or both variables contain infinite values'))
+                    } else if (allTied) {
+                        res <- createError(.('All observations are tied'))
                     } else {
 
                         if (self$options$get('hypothesis') == 'oneGreater') {
@@ -268,6 +285,8 @@ ttestPSClass <- R6::R6Class(
                         message <- extractErrorMessage(res)
                         if (message == 'not enough observations')
                             message = .('One or both variables do not contain enough observations')
+                        else if (message == 'data are essentially constant')
+                            message <- .('All observations are tied')
                         ttestTable$addFootnote(rowKey=pair, 'stat[bf]', message)
 
                     } else {
