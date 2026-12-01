@@ -635,6 +635,41 @@ testthat::test_that("ROC curve steps through the cutoffs from high to low", {
     testthat::expect_equal(jmv:::rocAUC(roc), 3.5 / 4)
 })
 
+testthat::test_that("ROC curve and AUC use non-integer weights as they are", {
+    # GIVEN positives scoring .9 and .4 and negatives scoring .6 and .2,
+    # with weights 0.5, 1, 1.5 and 2
+    scores <- c(.9, .4, .6, .2)
+    labels <- c(1, 1, 0, 0)
+    weights <- c(.5, 1, 1.5, 2)
+
+    # WHEN the ROC curve is computed
+    roc <- jmv:::rocCurve(scores, labels, weights)
+
+    # THEN the AUC is the weighted share of positive-negative pairs ranked
+    # correctly: all pairs weigh (0.5 + 1) * (1.5 + 2) = 5.25, and only
+    # (.4, .6) is ranked wrongly, weighing 1 * 1.5
+    testthat::expect_equal(jmv:::rocAUC(roc), (5.25 - 1.5) / 5.25)
+})
+
+testthat::test_that("AUC uses non-integer frequency weights as they are", {
+    # GIVEN the 30 cases above with all weights divided by 4, so some are 0.5
+    data <- data.frame(
+        y = factor(c("no", "yes", "no", "yes", "no", "yes")),
+        x = c(0, 0, 1, 1, 2, 2)
+    )
+    attr(data, "jmv-weights") <- c(8, 2, 6, 4, 2, 8) / 4
+
+    # WHEN requesting the AUC
+    results <- suppressWarnings(jmv::logRegBin(
+        data, dep="y", covs="x", blocks=list(list("x")), auc=TRUE
+    ))
+
+    # THEN it is unchanged, as scaling all weights doesn't change the
+    # share of yes-no pairs ranked correctly (no case is left out)
+    measures <- results$models[[1]]$pred$measures$asDF
+    testthat::expect_equal(measures[['auc']], 172 / 224)
+})
+
 testthat::test_that("model fit table is shown when only Tjur's R2 is requested", {
     # GIVEN a binary logistic regression
     data <- data.frame(
