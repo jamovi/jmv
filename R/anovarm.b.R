@@ -428,6 +428,9 @@ anovaRMClass <- R6::R6Class(
             modelRows <- jmvcore::decomposeTerms(as.list(model$term))
 
             SSt <- private$.getSSt(model)
+            # the between subjects residual: the error term of the intercept
+            subjects <- which(model$term == "(Intercept)")
+            MSs <- model[subjects, 'ss_error'] / model[subjects, 'df_error']
 
             # Populate RM table
             for (i in seq_along(rmRows)) {
@@ -451,6 +454,8 @@ anovaRMClass <- R6::R6Class(
                     row[['ges[none]']] <- model[index,'ges']
                     row[['eta[none]']] <- row[['ss[none]']] / SSt
                     row[['partEta[none]']] <- row[['ss[none]']] / (row[['ss[none]']] + SSr)
+                    omega <- (row[['ss[none]']] - (row[['df[none]']] * MSr)) / (SSt + MSs)
+                    row[['omega[none]']] <- if ( ! is.na(omega) && omega < 0) 0 else omega
 
                     if (! model$singular[index] ) {
                         row[['ss[GG]']] <- row[['ss[HF]']] <- row[['ss[none]']]
@@ -469,6 +474,7 @@ anovaRMClass <- R6::R6Class(
                         row[['ges[GG]']] <- row[['ges[HF]']] <- row[['ges[none]']]
                         row[['eta[GG]']] <- row[['eta[HF]']] <- row[['eta[none]']]
                         row[['partEta[GG]']] <- row[['partEta[HF]']] <- row[['partEta[none]']]
+                        row[['omega[GG]']] <- row[['omega[HF]']] <- row[['omega[none]']]
                     } else {
                         row[['ss[GG]']] <- row[['ss[HF]']] <- NaN
                         row[['df[GG]']] <- row[['df[HF]']] <- NaN
@@ -478,6 +484,7 @@ anovaRMClass <- R6::R6Class(
                         row[['ges[GG]']] <- row[['ges[HF]']] <- NaN
                         row[['eta[GG]']] <- row[['eta[HF]']] <- NaN
                         row[['partEta[GG]']] <- row[['partEta[HF]']] <- NaN
+                        row[['omega[GG]']] <- row[['omega[HF]']] <- NaN
                     }
 
                     rmTable$setRow(rowNo=i, values=row)
@@ -541,7 +548,8 @@ anovaRMClass <- R6::R6Class(
                     row[['ges']] <- model[index, 'ges']
                     row[['eta']] <- row[['ss']] / SSt
                     row[['partEta']] <- row[['ss']] / (row[['ss']] + SSr)
-                    omega <- (row[['ss']] - (row[['df']] * MSr)) / (SSt + MSr)
+                    # the error term of a between subjects effect is MSs
+                    omega <- (row[['ss']] - (row[['df']] * MSr)) / (SSt + MSs)
                     row[['omega']] <- if ( ! is.na(omega) && omega < 0) 0 else omega
 
                     bsTable$setRow(rowNo=i, values=row)
