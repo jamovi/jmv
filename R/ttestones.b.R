@@ -181,16 +181,15 @@ ttestOneSClass <- R6::R6Class(
                 }
 
                 # Normality test table
+                normFootnote <- NULL
                 if (n < 3) {
 
-                    normality$addFootnote(rowNo=i, "w",
-                                          .("Too few observations (N < 3) to compute statistic"))
+                    normFootnote <- .("Too few observations (N < 3) to compute statistic")
                     res <- list(statistic=NaN, p.value='')
 
                 } else if (n > 5000) {
 
-                    normality$addFootnote(rowNo=i, "w",
-                                          .("Too many observations (N > 5000) to compute statistic"))
+                    normFootnote <- .("Too many observations (N > 5000) to compute statistic")
                     res <- list(statistic=NaN, p.value='')
 
                 }
@@ -204,6 +203,8 @@ ttestOneSClass <- R6::R6Class(
                 normality$setRow(rowNo=i, list(
                     w=res$statistic,
                     p=res$p.value))
+                if ( ! is.null(normFootnote))
+                    normality$addFootnote(rowNo=i, "w", normFootnote)
 
                 ## Descriptives table
                 desc$setRow(rowNo=i, list(num=n, mean=m, median=med, sd=stdDev, se=se))

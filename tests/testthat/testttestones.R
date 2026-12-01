@@ -90,3 +90,16 @@ testthat::test_that('Matched rank biserial correlation works with non zero test 
     ttestTable <- r$ttest$asDF
     testthat::expect_equal(-0.0303, ttestTable[['es[wilc]']], tolerance = 1e-3)
 })
+
+testthat::test_that("ttestOneS: Shapiro-Wilk footnote with fewer than three observations", {
+    # GIVEN two observations
+    data <- data.frame(score = c(1, 2))
+
+    # WHEN the normality test is requested
+    r <- jmv::ttestOneS(data, vars = "score", norm = TRUE)
+
+    # THEN W is NaN, with a footnote
+    cell <- r$normality$getCell(rowKey = "score", "w")
+    testthat::expect_true(is.nan(cell$value))
+    testthat::expect_equal(unlist(cell$footnotes), "Too few observations (N < 3) to compute statistic")
+})

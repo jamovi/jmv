@@ -195,12 +195,13 @@ ttestPSClass <- R6::R6Class(
 
                 w <- NaN
                 p <- ''
+                normFootnote <- NULL
 
                 if (n < 3) {
-                    normTable$addFootnote(rowKey=pair, 'w', .("Too few observations (N < 3) to compute statistic"))
+                    normFootnote <- .("Too few observations (N < 3) to compute statistic")
                 }
                 else if (n > 5000) {
-                    normTable$addFootnote(rowKey=pair, 'w', .("Too many observations (N > 5000) to compute statistic"))
+                    normFootnote <- .("Too many observations (N > 5000) to compute statistic")
                 }
                 else {
                     res <- try(shapiro.test(column1-column2), silent=TRUE)
@@ -212,6 +213,8 @@ ttestPSClass <- R6::R6Class(
 
                 normTable$setRow(rowKey=pair, list(
                     var1=name1, var2=name2, w=w, p=p))
+                if ( ! is.null(normFootnote))
+                    normTable$addFootnote(rowKey=pair, 'w', normFootnote)
 
                 row1Key <- paste0(pair$i1, i)
                 row2Key <- paste0(pair$i2, i)
