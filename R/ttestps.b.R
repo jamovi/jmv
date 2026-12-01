@@ -166,7 +166,7 @@ ttestPSClass <- R6::R6Class(
                         'df[wilc]'=wilc$parameter,
                         'p[wilc]'=wilc$p.value,
                         'md[wilc]'=wilc$estimate,
-                        'sed[wilc]'=sediff,
+                        'sed[wilc]'='',
                         'cil[wilc]'=wilc$conf.int[1],
                         'ciu[wilc]'=wilc$conf.int[2],
                         'es[wilc]'=biSerial,
