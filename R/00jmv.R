@@ -67,13 +67,6 @@
         `title`="mvnormtest: Normality Test for Multivariate Variables", 
         `publisher`="[R package]. Retrieved from https://cran.r-project.org/package=mvnormtest", 
         `url`="https://cran.r-project.org/package=mvnormtest"), 
-    `ROCR`=list(
-        `type`="software", 
-        `author`="Sing, T., Sander, O., Beerenwinkel, N., Lengauer, T., Unterthiner, T., & Ernst, F. G. M.", 
-        `year`=2026, 
-        `title`="ROCR: Visualizing the Performance of Scoring Classifiers", 
-        `publisher`="[R package]. Retrieved from https://cran.r-project.org/package=ROCR", 
-        `url`="https://cran.r-project.org/package=ROCR"), 
     `nnet`=list(
         `type`="software", 
         `author`="Ripley, B., Venables, W.", 

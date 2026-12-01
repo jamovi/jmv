@@ -647,3 +647,21 @@ testthat::test_that("model fit table is shown when only Tjur's R2 is requested",
     # THEN the model fit table is visible
     testthat::expect_true(results$modelFit$visible)
 })
+
+testthat::test_that("ROC curve steps through the cutoffs from high to low", {
+    # GIVEN two positives (.9, .8) and two negatives (.8, .3), with a tie at .8
+    scores <- c(.9, .8, .8, .3)
+    labels <- c(1, 1, 0, 0)
+
+    # WHEN the ROC curve is computed
+    roc <- jmv:::rocCurve(scores, labels)
+
+    # THEN each cutoff classifies the scores at or above it as positive
+    testthat::expect_equal(roc$cutoff, c(Inf, .9, .8, .3))
+    testthat::expect_equal(roc$tpr, c(0, .5, 1, 1))
+    testthat::expect_equal(roc$fpr, c(0, 0, .5, 1))
+
+    # AND the AUC is the share of positive-negative pairs ranked correctly,
+    # ties counting half: (1 + 1 + 0.5 + 1) / 4
+    testthat::expect_equal(jmv:::rocAUC(roc), 3.5 / 4)
+})
