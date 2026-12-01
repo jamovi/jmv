@@ -111,6 +111,10 @@ ttestOneSClass <- R6::R6Class(
                         res <- createError(.('Variable is not numeric'))
                     } else if (length(column) == 0) {
                         res <- createError(.('Variable does not contain enough observations'))
+                    } else if (any(is.infinite(column))) {
+                        res <- createError(.('Variable contains infinite values'))
+                    } else if (all(column == testValue)) {
+                        res <- createError(.('All observations are tied'))
                     } else {
                         # R >= 4.6 keeps zero-differences in the signed-rank statistic
                         # regardless of the 'exact' argument, which shifts the statistic,
@@ -236,6 +240,9 @@ ttestOneSClass <- R6::R6Class(
                         res <- createError(.('Variable is not numeric'))
                     } else if (any(is.infinite(column))) {
                         res <- createError(.('Variable contains infinite values'))
+                    } else if (n > 1 && all(column == testValue)) {
+                        # ttestBF() fails here without a clear message
+                        res <- createError(.('All observations are tied'))
                     } else {
 
                         if (self$options$get('hypothesis') == 'gt') {
