@@ -26,11 +26,11 @@ testthat::test_that('All basic options in the ancova work (sunny)', {
         mainTable[['name']]
     )
     testthat::expect_equal(
-        c(527.821, 62.06, 39.788, 108.723, 317.25, 414.61), mainTable[['ss']], tolerance = 1e-3
+        c(347.001, 62.06, 39.788, 108.723, 317.25, 414.61), mainTable[['ss']], tolerance = 1e-3
     )
     testthat::expect_equal(c(6, 2, 1, 1, 2, 11), mainTable[['df']])
     testthat::expect_equal(
-        c(87.97, 31.03, 39.788, 108.723, 158.625, 37.692), mainTable[['ms']], tolerance = 1e-3
+        c(57.833, 31.03, 39.788, 108.723, 158.625, 37.692), mainTable[['ms']], tolerance = 1e-3
     )
     testthat::expect_equal(
         c(1.534, 0.823, 1.056, 2.885, 4.208, NA), mainTable[['F']], tolerance = 1e-3
