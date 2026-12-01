@@ -292,11 +292,18 @@ corrPartClass <- R6::R6Class(
                         rank <- function(i) qr(cvx[i, i, drop = FALSE])$rank
                         # the number of controls that aren't redundant, for the df
                         nCtrR <- rank(ctrl)
-                        if (rank(seq_len(ncol(cvx))) < ncol(cvx)) {
-                            icvx = MASS::ginv(cvx)
+                        if (rank(seq_len(ncol(cvx))) < ncol(cvx))
                             results['singular', ] <- TRUE
-                        } else
-                            icvx = solve(cvx)
+
+                        # the covariances of the two variables after removing
+                        # the controls (the generalized inverse ignores
+                        # redundant controls); unlike inverting the whole
+                        # matrix, this stays right when the two variables are
+                        # perfectly related
+                        pair <- 1:2
+                        s <- cvx[pair, pair]
+                        if (nCtrV > 0)
+                            s <- s - cvx[pair, ctrl, drop = FALSE] %*% MASS::ginv(cvx[ctrl, ctrl, drop = FALSE]) %*% cvx[ctrl, pair, drop = FALSE]
 
                         if  (method == 'pearson')
                             statNm <- 'r'
@@ -306,11 +313,10 @@ corrPartClass <- R6::R6Class(
                             statNm <- 'tau'
 
                         if (type == 'part') {  # partial correlation
-                            results[[statNm, 1]] <- -cov2cor(icvx)[1, 2]
-                        } else {  # semi-partial correlation
-                            spcor <- -cov2cor(icvx) / sqrt(diag(cvx)) / sqrt(abs(diag(icvx) - t(t(icvx ^ 2) / diag(icvx))))
-                            results[[statNm, 1]] <- spcor[1, 2]
-                            results[[statNm, 2]] <- spcor[2, 1]
+                            results[[statNm, 1]] <- s[1, 2] / sqrt(s[1, 1] * s[2, 2])
+                        } else {  # semi-partial correlation: the controls removed from one variable only
+                            results[[statNm, 1]] <- s[1, 2] / sqrt(s[2, 2])
+                            results[[statNm, 2]] <- s[1, 2] / sqrt(s[1, 1])
                         }
 
                         # a variable that the controls explain fully has no

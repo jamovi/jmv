@@ -221,3 +221,28 @@ testthat::test_that("one-sided p-values use the opposite tail when r goes the ot
         pos$getCell(rowKey="y", "x[rp]")$value, matrix$getCell(rowKey="y", "x[rp]")$value
     )
 })
+
+testthat::test_that("corrPart gives the right sign for perfectly related variables", {
+    # GIVEN b, a perfect linear function of a, and a control c
+    a <- c(1, 2, 3, 4, 5, 6, 7, 8)
+    c <- c(2, 1, 4, 3, 6, 5, 8, 7)
+
+    for (slope in c(2, -2)) {
+        data <- data.frame(a = a, b = slope * a + 1, c = c)
+
+        # WHEN the partial and semi-partial correlations are computed
+        part <- jmv::corrPart(data, vars = c("a", "b"), controls = "c")
+        semi <- jmv::corrPart(data, vars = c("a", "b"), controls = "c", type = "semi")
+
+        # THEN the partial correlation is 1 or -1, with the sign of the
+        # slope (the controls don't change a perfect relation)
+        testthat::expect_equal(part$matrix$getCell(rowKey = "b", "a[r]")$value, sign(slope))
+
+        # AND the semi-partial correlations are a's correlation with its own
+        # residual given c: sqrt(1 - r(a, c)^2) = sqrt(1 - 0.9047619^2),
+        # with the sign of the slope
+        expected <- sign(slope) * sqrt(1 - (19 / 21)^2)
+        testthat::expect_equal(semi$matrix$getCell(rowKey = "b", "a[r]")$value, expected)
+        testthat::expect_equal(semi$matrix$getCell(rowKey = "a", "b[r]")$value, expected)
+    }
+})
