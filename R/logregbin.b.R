@@ -1056,8 +1056,10 @@ logRegBinClass <- if (requireNamespace('jmvcore')) R6::R6Class(
                     VIF <- self$VIF[[i]]
 
                 if (length(dim(VIF)) > 1) {
+                    # with a factor, car::vif() gives GVIF, Df and
+                    # GVIF^(1/(2*Df)); GVIF is the VIF for terms with one df
                     names <- rownames(VIF)
-                    VIF <- VIF[,3]
+                    VIF <- VIF[,1]
                     names(VIF) <- names
                 }
 
