@@ -10,6 +10,8 @@ corrMatrixClass <- R6::R6Class(
         nVars <- length(vars)
         ciw <- self$options$ciWidth
 
+        private$.sizePlot(nVars)
+
         mtord <- FALSE
         for (i in seq_along(vars)) {
             var <- vars[[i]]
@@ -248,65 +250,86 @@ corrMatrixClass <- R6::R6Class(
 
         return(results)
     },
-    .plot=function(image, ggtheme, ...) {
+    .plotBelow=function() {
+        # 60 px for the names, and 25 px for the caption that explains the
+        # stars, and 17 for each line it wraps onto
+        below <- 60
+        if (self$options$plotStats) {
+            nLines <- length(strsplit(private$.plotCaption(), '\n')[[1]])
+            below <- below + 25 + 17 * (nLines - 1)
+        }
+        below
+    },
+    .plotCaption=function() {
+        # what the stars mean, in the words of the table's notes
+        parts <- switch(self$options$hypothesis,
+            pos=c(.('* p < .05, ** p < .01, *** p < .001, one-tailed'), .('H\u2090 is positive correlation')),
+            neg=c(.('* p < .05, ** p < .01, *** p < .001, one-tailed'), .('H\u2090 is negative correlation')),
+            '* p < .05, ** p < .01, *** p < .001')
+
+        # one line if it fits the plot's width (about 6 px a character),
+        # otherwise a line for each part, wrapped if still too long
+        width <- (100 * max(1, length(self$options$vars)) + 60) / 6 - 2
+        if (sum(nchar(parts)) + 2 * (length(parts) - 1) <= width)
+            return(paste(parts, collapse='; '))
+        paste(unlist(lapply(parts, strwrap, width=width)), collapse='\n')
+    },
+    .sizePlot=function(nVars) {
+        # a grid of n x n panels: the panels stretch (100 px each), while
+        # the names keep their size
+        nPanels <- max(1, nVars)
+        image <- self$results$plot
+
+        below <- private$.plotBelow()
+
+        if ( ! is.null(image[['setSize2']]))
+            image$setSize2(100 * nPanels, 100 * nPanels, 60, below)
+        else  # jamovi before 2.7.16
+            image$setSize(100 * nPanels + 60, 100 * nPanels + below)
+    },
+    .plot=function(image, ggtheme, theme, ...) {
 
         columns <- unlist(self$options$get('vars'))
 
         if (length(columns) == 0)
             return(FALSE)
 
-        smooth <- GGally::wrap(GGally::ggally_smooth, size = 1, alpha=.3)
+        # every correlation that's ticked, or Pearson's when none is
+        methods <- c('pearson', 'spearman', 'kendall')
+        methods <- methods[c(self$options$pearson, self$options$spearman, self$options$kendall)]
+        if (length(methods) == 0)
+            methods <- 'pearson'
 
-        lower <- list(
-            continuous=smooth,
-            combo="facethist",
-            discrete="facetbar",
-            na = "na")
+        # the stars test the same hypothesis as the table
+        alternative <- switch(self$options$hypothesis, pos='greater', neg='less', 'two.sided')
+        caption <- private$.plotCaption()
 
-        if (self$options$pearson) {
-            method <- 'pearson'
-        } else if (self$options$spearman) {
-            method <- 'spearman'
-        } else if (self$options$kendall) {
-            method <- 'kendall'
-        } else {
-            method <- 'pearson'
+        data <- lapply(columns, function(column) jmvcore::toNumeric(self$data[[column]]))
+        names(data) <- columns
+
+        # the drawing's size (as resized) less the room for the names and
+        # the caption
+        width <- image$size$width - 60
+        height <- image$size$height - private$.plotBelow()
+
+        # the table's correlations, rather than computing them again (Kendall's
+        # takes long for large data sets)
+        matrix <- self$results$matrix
+        keys <- c(pearson='r', spearman='rho', kendall='tau')
+        correlation <- function(row, col, method) {
+            key <- keys[[method]]
+            c(r=unname(matrix$getCell(rowKey=row, paste0(col, '[', key, ']'))$value),
+              p=unname(matrix$getCell(rowKey=row, paste0(col, '[', key, 'p]'))$value))
         }
 
-        cor <- function(...) GGally::ggally_cor(..., method=method)
+        p <- plotCorrMatrix(
+            data, methods=methods, alternative=alternative, caption=caption, correlation=correlation,
+            panelWidth=width / length(columns), panelHeight=height / length(columns),
+            density=self$options$plotDens, stats=self$options$plotStats,
+            ggtheme=ggtheme[[1]], theme=theme)
 
-        if (self$options$get('plotStats'))
-            upper <- list(
-                continuous=cor,
-                combo="box",
-                discrete="facetbar",
-                na="na")
-        else
-            upper <- NULL
-
-        if (self$options$get('plotDens'))
-            diag <- list(
-                continuous="densityDiag",
-                discrete="barDiag",
-                na="naDiag")
-        else
-            diag <- NULL
-
-        data <- jmvcore::select(self$data, columns)
-        names(data) <- paste0('f', seq_along(columns))
-
-        for (i in seq_along(columns)) {
-            data[[i]] <- jmvcore::toNumeric(data[[i]])
-            attr(data[[i]], 'jmv-desc') <- NULL
-        }
-
-        p <- GGally::ggpairs(
-            data,
-            columnLabels=columns,
-            lower=lower,
-            upper=upper,
-            diag=diag) + ggtheme[[1]] +
-            theme(axis.text = element_text(size = 9))
+        if (is.null(p))
+            return(FALSE)
 
         return(p)
     })

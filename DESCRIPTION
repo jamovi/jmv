@@ -30,7 +30,6 @@ Imports:
     ggplot2 (>= 2.2.1),
     emmeans (>= 1.4.2),
     vcd,
-    GGally,
     BayesFactor,
     psych (>= 1.7.5),
     GPArotation,
