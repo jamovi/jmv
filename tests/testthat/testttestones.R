@@ -104,3 +104,16 @@ testthat::test_that("ttestOneS's Cohen's d CI matches SPSS", {
     testthat::expect_equal(cell("ciles[stud]"), 0.15532213242445, tolerance=1e-6)
     testthat::expect_equal(cell("ciues[stud]"), 1.6514089211793, tolerance=1e-6)
 })
+
+testthat::test_that("ttestOneS: Shapiro-Wilk footnote with fewer than three observations", {
+    # GIVEN two observations
+    data <- data.frame(score = c(1, 2))
+
+    # WHEN the normality test is requested
+    r <- jmv::ttestOneS(data, vars = "score", norm = TRUE)
+
+    # THEN W is NaN, with a footnote
+    cell <- r$normality$getCell(rowKey = "score", "w")
+    testthat::expect_true(is.nan(cell$value))
+    testthat::expect_equal(unlist(cell$footnotes), "Too few observations (N < 3) to compute statistic")
+})
