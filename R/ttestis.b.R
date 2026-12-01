@@ -316,7 +316,7 @@ ttestISClass <- R6::R6Class(
                         message <- extractErrorMessage(res)
                         if (message == 'grouping factor must have exactly 2 levels')
                             message <- .('One or both groups do not contain enough observations')
-                        else if (message == 'not enough observations')
+                        else if (startsWith(message, 'not enough'))
                             message <- .('One or both groups do not contain enough observations')
                         else if (message == 'cannot compute confidence interval when all observations are tied')
                             message <- .('All observations are tied')
