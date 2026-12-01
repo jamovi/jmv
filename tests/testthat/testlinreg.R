@@ -126,8 +126,8 @@ testthat::test_that('All options in the linreg work (sunny)', {
     # Test collinearity statistics table
     collinTable <- r$models[[1]]$assump$collin$asDF
     testthat::expect_equal(c('cov 1', 'cov 2', 'facto r'), collinTable[['term']])
-    testthat::expect_equal(c(1.008, 1.044, 1.022), collinTable[['vif']], tolerance = 1e-3)
-    testthat::expect_equal(c(0.992, 0.958, 0.978), collinTable[['tol']], tolerance = 1e-3)
+    testthat::expect_equal(c(1.017, 1.091, 1.091), collinTable[['vif']], tolerance = 1e-3)
+    testthat::expect_equal(c(0.983, 0.917, 0.916), collinTable[['tol']], tolerance = 1e-3)
 
     # Test normality test table
     normTable <- r$models[[1]]$assump$norm$asDF
@@ -814,4 +814,44 @@ testthat::test_that("linReg rejects data with no rows left after missing values"
         regexp="contains 0 rows",
         ignore.case=TRUE
     )
+})
+
+# Twelve cases with two correlated covariates (r = 0.6664788) and a factor
+# with groups of 4 (a), 3 (b) and 5 (c), used by the tests below
+#   mean x1 4.75 (SD 2.3979158), mean x2 3.1 (SD 1.1433603),
+#   SD y 2.1436835, total SS 50.549167
+lrData <- data.frame(
+    y = c(3.2, 4.1, 5.0, 4.4, 6.3, 5.9, 7.8, 6.1, 8.4, 9.0, 7.7, 10.2),
+    x1 = c(1, 2, 2.5, 3, 4, 4.5, 5, 5.5, 6, 7, 7.5, 9),
+    x2 = c(2.1, 1.5, 3.0, 2.2, 2.8, 4.1, 3.3, 2.0, 4.6, 3.9, 2.5, 5.2),
+    f = factor(c("a", "b", "c", "a", "c", "b", "a", "c", "b", "c", "a", "c"))
+)
+
+# y on x1, x2 and f (reference a), in one block
+runFull <- function(data = lrData, ...) {
+    jmv::linReg(
+        data,
+        dep = "y",
+        covs = c("x1", "x2"),
+        factors = "f",
+        blocks = list(list("x1", "x2", "f")),
+        refLevels = list(list(var = "f", ref = "a")),
+        ...
+    )
+}
+
+testthat::test_that("linReg: collinearity statistics with a factor", {
+    # GIVEN y on x1, x2 and f
+    # WHEN collinearity statistics are requested
+    r <- runFull(collin = TRUE)
+    collin <- r$models[[1]]$assump$collin
+
+    # THEN a covariate's VIF is still its VIF, as without the factor
+    #   Reference: REGRESSION /STATISTICS COLLIN TOL in SPSS 31
+    testthat::expect_equal(cellValue(collin, 1, "vif"), 2.0454091, tolerance = 1e-6)
+    testthat::expect_equal(cellValue(collin, 1, "tol"), 0.4888997, tolerance = 1e-6)
+
+    # AND the factor's is the generalized VIF of its 2 dummies
+    #   Reference: car::vif(lm(y ~ x1 + x2 + f)) (GVIF) in car 3.1.5
+    testthat::expect_equal(cellValue(collin, 3, "vif"), 1.318859, tolerance = 1e-6)
 })
