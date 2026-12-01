@@ -396,9 +396,7 @@ logRegBinClass <- if (requireNamespace('jmvcore')) R6::R6Class(
             return(class)
         },
         .rocCurve = function(i) {
-            # frequency weights count as whole cases (as when rows were repeated)
-            w <- trunc(self$models[[i]]$prior.weights)
-            rocCurve(self$fitted[[i]], self$models[[i]]$y, w)
+            rocCurve(self$fitted[[i]], self$models[[i]]$y, self$models[[i]]$prior.weights)
         },
         .computeAUC = function() {
             AUC <- list()
