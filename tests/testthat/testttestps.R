@@ -99,3 +99,20 @@ testthat::test_that('Matched rank biserial correlation is correct', {
     testthat::expect_equal(0.234, ttestTable[['p[wilc]']], tolerance = 1e-3)
     testthat::expect_equal(-0.5, ttestTable[['es[wilc]']], tolerance = 1e-3)
 })
+
+testthat::test_that("ttestPS's Cohen's d CI matches SPSS", {
+    # GIVEN ten pairs
+    data <- data.frame(
+        a = c(1.2, 2.3, 0.4, 3.1, 2.2, 1.8, 2.9, 0.7, 1.5, 2.0),
+        b = c(2.0, 2.1, 1.9, 4.0, 3.5, 1.7, 3.8, 1.4, 2.6, 2.2)
+    )
+
+    # WHEN the CI for Cohen's d is computed
+    r <- jmv::ttestPS(data, pairs=list(list(i1="a", i2="b")), effectSize=TRUE, ciES=TRUE)
+    cell <- function(col) unname(r$ttest$getCell(rowNo=1, col)$value)
+
+    # THEN it matches SPSS 31's T-TEST PAIRS /ES DISPLAY(TRUE) STANDARDIZER(SD)
+    # (to 1e-6: SPSS finds the limits to about 1e-7)
+    testthat::expect_equal(cell("ciles[stud]"), -2.0601899829638, tolerance=1e-6)
+    testthat::expect_equal(cell("ciues[stud]"), -0.38406792610744, tolerance=1e-6)
+})
