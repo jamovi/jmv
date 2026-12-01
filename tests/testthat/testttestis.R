@@ -180,3 +180,35 @@ testthat::test_that("ttestIS's Cohen's d CI matches SPSS", {
     testthat::expect_equal(cell("ciles[stud]"), -0.021510066967226, tolerance=1e-6)
     testthat::expect_equal(cell("ciues[stud]"), 1.0064209207669, tolerance=1e-6)
 })
+
+testthat::test_that("ttestIS shows an error, not stale values, when Mann-Whitney fails for one ordering", {
+    # GIVEN two variables, and a Mann-Whitney U test that fails for b when
+    # its groups are swapped (wilcox.test is called with both orderings)
+    data <- data.frame(
+        a = c(1, 2, 3, 4, 5, 6),
+        b = c(6, 2, 4, 1, 5, 3),
+        g = factor(c("x", "x", "x", "y", "y", "y"))
+    )
+    wilcox <- stats::wilcox.test
+    testthat::local_mocked_bindings(
+        wilcox.test = function(x, y, ...) {
+            if (identical(x, c(1, 5, 3)))
+                stop("failed")
+            wilcox(x, y, ...)
+        },
+        .package = "stats"
+    )
+
+    # WHEN the Mann-Whitney U test is run for both
+    r <- jmv::ttestIS(data, vars=c("a", "b"), group="g", students=FALSE, mann=TRUE, meanDiff=TRUE, effectSize=TRUE)
+
+    # THEN b's row is empty, rather than showing a's median difference and
+    # effect size
+    cell <- function(row, col) r$ttest$getCell(rowKey=row, col)$value
+    testthat::expect_true(is.nan(cell("b", "stat[mann]")))
+    testthat::expect_equal(cell("b", "md[mann]"), "")
+    testthat::expect_equal(cell("b", "es[mann]"), "")
+
+    # AND a's row is unaffected
+    testthat::expect_equal(unname(cell("a", "stat[mann]")), 0)
+})

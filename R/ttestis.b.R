@@ -282,6 +282,8 @@ ttestISClass <- R6::R6Class(
                                 res <- res2
 
                             biSerial <- 1 - (2 * m1 / (n[1] * n[2]))
+                        } else if (isError(res2)) {
+                            res <- res2
                         }
                     }
 
