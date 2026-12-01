@@ -317,7 +317,8 @@ corrMatrixResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                     "plotStats",
                     "pearson",
                     "spearman",
-                    "kendall")))}))
+                    "kendall",
+                    "hypothesis")))}))
 
 corrMatrixBase <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
     "corrMatrixBase",
