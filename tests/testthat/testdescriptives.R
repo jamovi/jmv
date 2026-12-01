@@ -521,6 +521,20 @@ testthat::test_that("Weighted descriptives with grouping variable works", {
     testthat::expect_equal(r$quant3, c(4, 4))
 })
 
+testthat::test_that("weighted quantiles treat the weights as frequencies", {
+    # GIVEN the values 1 to 5 with weights 1, 2, 0, 3, 4, i.e. the data
+    # 1 2 2 4 4 4 5 5 5 5 (the zero-weighted 3 drops out)
+    x <- 1:5
+    weights <- c(1, 2, 0, 3, 4)
+
+    # WHEN the weighted quantiles are computed
+    q <- jmv:::wtdQuantile(x, weights, probs=c(0, .25, .5, .75, 1))
+
+    # THEN they are the ordinary quantiles of the expanded data
+    testthat::expect_equal(q, unname(quantile(c(1, 2, 2, 4, 4, 4, 5, 5, 5, 5), c(0, .25, .5, .75, 1))))
+    testthat::expect_equal(q, c(1, 2.5, 4, 5, 5))
+})
+
 testthat::test_that("Splitting by multiple variables works for normal table", {
     # GIVEN a data frame with a numeric variable and two grouping variables
     data <- ToothGrowth
