@@ -189,3 +189,16 @@ testthat::test_that("ttestIS: rank-biserial correlation", {
     #   r = (2.5 - 13.5) / 16 = -0.6875
     testthat::expect_equal(cellValue(r$ttest, "score", "es[mann]"), -0.6875)
 })
+
+testthat::test_that("ttestIS: Mann-Whitney footnote when a group has no observations", {
+    # GIVEN a group whose values are all missing
+    data <- data.frame(score = c(1, 2, 3, NA, NA), group = factor(c("a", "a", "a", "b", "b")))
+
+    # WHEN the Mann-Whitney U test is run
+    r <- jmv::ttestIS(data, vars = "score", group = "group", students = FALSE, mann = TRUE)
+
+    # THEN U is NaN, with a footnote
+    cell <- r$ttest$getCell(rowKey = "score", "stat[mann]")
+    testthat::expect_true(is.nan(cell$value))
+    testthat::expect_equal(unlist(cell$footnotes), "One or both groups do not contain enough observations")
+})
