@@ -167,6 +167,20 @@ testthat::test_that("syntax lists the dependent variables only in the formula", 
     testthat::expect_false(grepl("vars = ", syntax, fixed=TRUE))
 })
 
+testthat::test_that("ttestIS's Cohen's d CI matches SPSS", {
+    # GIVEN ToothGrowth's len by supp
+    data <- datasets::ToothGrowth
+
+    # WHEN the CI for Cohen's d is computed
+    r <- jmv::ttestIS(data, vars="len", group="supp", effectSize=TRUE, ciES=TRUE)
+    cell <- function(col) unname(r$ttest$getCell(rowKey="len", col)$value)
+
+    # THEN it matches SPSS 31's T-TEST /ES DISPLAY(TRUE)
+    # (to 1e-6: SPSS finds the limits to about 1e-7)
+    testthat::expect_equal(cell("ciles[stud]"), -0.021510066967226, tolerance=1e-6)
+    testthat::expect_equal(cell("ciues[stud]"), 1.0064209207669, tolerance=1e-6)
+})
+
 # Two groups of four, used by the tests below:
 #   a: 1, 2, 3, 4    mean 2.5, variance 5/3
 #   b: 2, 6, 10, 14  mean 8,   variance 80/3

@@ -91,6 +91,20 @@ testthat::test_that('Matched rank biserial correlation works with non zero test 
     testthat::expect_equal(-0.0303, ttestTable[['es[wilc]']], tolerance = 1e-3)
 })
 
+testthat::test_that("ttestOneS's Cohen's d CI matches SPSS", {
+    # GIVEN ten values, tested against 1
+    data <- data.frame(a = c(1.2, 2.3, 0.4, 3.1, 2.2, 1.8, 2.9, 0.7, 1.5, 2.0))
+
+    # WHEN the CI for Cohen's d is computed
+    r <- jmv::ttestOneS(data, vars="a", testValue=1, effectSize=TRUE, ciES=TRUE)
+    cell <- function(col) unname(r$ttest$getCell(rowKey="a", col)$value)
+
+    # THEN it matches SPSS 31's T-TEST /TESTVAL=1 /ES DISPLAY(TRUE)
+    # (to 1e-6: SPSS finds the limits to about 1e-7)
+    testthat::expect_equal(cell("ciles[stud]"), 0.15532213242445, tolerance=1e-6)
+    testthat::expect_equal(cell("ciues[stud]"), 1.6514089211793, tolerance=1e-6)
+})
+
 testthat::test_that("ttestOneS: Shapiro-Wilk footnote with fewer than three observations", {
     # GIVEN two observations
     data <- data.frame(score = c(1, 2))

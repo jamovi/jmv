@@ -81,8 +81,7 @@ ttestISClass <- R6::R6Class(
 
                 dSTUD <- (m[1]-m[2])/sqrt(pooledVARSTUD) # Cohen's d for student's t
                 dWELC <- (m[1]-m[2])/sqrt(pooledVARWELC) # Cohen's d for Welch's t
-                dCISTUD <- psych::d.ci(dSTUD, n1=n[1], n2=n[2], alpha=confIntES)
-                dCIWELC <- psych::d.ci(dWELC, n1=n[1], n2=n[2], alpha=confIntES)
+                dCISTUD <- cohensDCI(dSTUD, n1=n[1], n2=n[2], alpha=confIntES)
 
 
                 n[is.na(n)] <- 0
@@ -165,7 +164,7 @@ ttestISClass <- R6::R6Class(
                             "ciu[stud]"=res$conf.int[2],
                             "es[stud]"=dSTUD,
                             "ciles[stud]"=dCISTUD[1],
-                            "ciues[stud]"=dCISTUD[3]))
+                            "ciues[stud]"=dCISTUD[2]))
                     }
 
                     # ## Inform if a student's t-test is appropriate using Levene's test
