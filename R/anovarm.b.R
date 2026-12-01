@@ -1203,19 +1203,16 @@ anovaRMClass <- R6::R6Class(
             return(c(width, height))
         },
         .getSSt=function (model) {
-            rmTerms <- lapply(self$rmTerms, jmvcore::toB64)
-            bsTerms <- lapply(self$bsTerms, jmvcore::toB64)
-
-            if (length(bsTerms) == 0)
-                bsTerms <- list('(Intercept)')
-
-            terms <- c(rmTerms, bsTerms)
+            terms <- lapply(self$rmTerms, jmvcore::toB64)
 
             modelRows <- jmvcore::decomposeTerms(as.list(model$term))
 
             termSSt <- sum(model[-1, 'ss'])
 
-            errorSSt <- 0
+            # the between subjects effects share one error term (that of the
+            # intercept), so count it once; each within subjects term has
+            # its own
+            errorSSt <- model[model$term == '(Intercept)', 'ss_error']
             for (i in seq_along(terms)) {
                 for (j in seq_along(modelRows)) {
                     if (all(terms[[i]] %in% modelRows[[j]]) && length(terms[[i]]) == length(modelRows[[j]])) {

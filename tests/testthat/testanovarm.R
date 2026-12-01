@@ -575,3 +575,31 @@ testthat::test_that("Full model is used when terms are not defined by user", {
     testthat::expect_equal(bsTable$name, c("bsFactor 1", "Residual"))
     testthat::expect_equal(bsTable$df, c(1, 98))
 })
+
+testthat::test_that("eta squared counts the subjects error once with several bs terms", {
+    # GIVEN a 2 (time) x 2 x 2 (between) design with 8 subjects
+    data <- data.frame(
+        g = factor(rep(c("a", "b"), each=4)),
+        h = factor(rep(c("x", "y"), 4)),
+        t1 = c(3, 4, 5, 6, 5, 7, 6, 8),
+        t2 = c(5, 5, 8, 7, 8, 9, 9, 12)
+    )
+
+    # WHEN eta squared is requested
+    r <- jmv::anovaRM(
+        data = data,
+        rm = list(list(label="time", levels=c("t1", "t2"))),
+        rmCells = list(list(measure="t1", cell="t1"), list(measure="t2", cell="t2")),
+        bs = c("g", "h"),
+        rmTerms = list("time"),
+        bsTerms = list("g", "h", c("g", "h")),
+        effectSize = "eta"
+    )
+    bs <- r$bsTable$asDF
+    rm <- r$rmTable$asDF
+
+    # THEN the total SS is that of all effects (60.9375) plus the subjects
+    # error (15.25) and the time error (1.25), each counted once
+    testthat::expect_equal(bs$eta[1], 27.5625 / 77.4375)
+    testthat::expect_equal(rm[["eta[none]"]][1], 22.5625 / 77.4375)
+})
