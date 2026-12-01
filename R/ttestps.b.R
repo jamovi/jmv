@@ -66,7 +66,7 @@ ttestPSClass <- R6::R6Class(
                 pooledSD <- tryNaN(stats::sd(column1-column2))
                 sediff <- pooledSD/sqrt(n)
                 d <- (m1-m2)/pooledSD #Cohen's d
-                dCI <- psych::d.ci(d, n1=n, alpha=confIntES)
+                dCI <- cohensDCI(d, n1=n, alpha=confIntES)
 
                 if (is.factor(column1) || is.factor(column2)) {
                     stud <- createError(.('One or both variables are not numeric'))
@@ -110,7 +110,7 @@ ttestPSClass <- R6::R6Class(
                         'ciu[stud]'=stud$conf.int[2],
                         'es[stud]'=d,
                         "ciles[stud]"=dCI[1],
-                        "ciues[stud]"=dCI[3]))
+                        "ciues[stud]"=dCI[2]))
 
                 } else {
                     ttestTable$setRow(rowKey=pair, list(
