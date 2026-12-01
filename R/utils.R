@@ -193,13 +193,13 @@ listItems <- function(self, items, quote = '\'') {
 #' @param self The analysis object
 #' @param message The message to set
 #' @param name The name of the notice
-#' @param type The type of the notice
+#' @param type The type of the notice, a `jmvcore::NoticeType`
 #' @keywords internal
 setAnalysisNotice = function(self, message, name, type) {
     notice <- jmvcore::Notice$new(
         options = self$options,
-        name = 'warningMessage',
-        type = jmvcore::NoticeType$STRONG_WARNING
+        name = name,
+        type = type
     )
     notice$setContent(message)
     self$results$insert(1, notice)
