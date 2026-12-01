@@ -1383,6 +1383,8 @@ getContrastFunction <- function(type) {
             if (length(ref) == 0 || (ref != 1 && ref != k))
                 stop("In difference.emmc(), 'ref' levels are out of range", call. = FALSE)
             M <- as.data.frame(contr.helmert(k))
+            # each level minus the mean of the levels before it
+            M[] <- lapply(seq_along(M), function(i) M[[i]] / i)
             names(M) <- sprintf("%s - %s", levs[seq(2, k - 0)], vapply(seq(k - 1), function(n) paste(levs[seq(1, n)], collapse = ", "), character(1)))
             attr(M, "desc") <- "Difference contrasts"
             M
@@ -1395,6 +1397,8 @@ getContrastFunction <- function(type) {
                 stop("In helmert.emmc(), 'ref' levels are out of range", call. = FALSE)
             M <- as.data.frame(contr.helmert(k))
             M <- M[seq(k, 1), seq(k - 1, 1), drop = FALSE]
+            # each level minus the mean of the levels after it
+            M[] <- lapply(seq_along(M), function(i) M[[i]] / (k - i))
             names(M) <- sprintf("%s - %s", levs[seq(k - 1)], vapply(seq(k - 1), function(n) paste(levs[-seq(1, n)], collapse = ", "), character(1)))
             attr(M, "desc") <- "Helmert contrasts"
             M
@@ -1402,7 +1406,12 @@ getContrastFunction <- function(type) {
     } else if (type == "repeated") {
         return(function(levs, ref = 1, ...) emmeans::consec.emmc(levs, ref = ref, reverse = TRUE, ...))
     } else if (type == "polynomial") {
-        return(emmeans::poly.emmc)
+        return(function(levs, ...) {
+            # orthonormal, as ANOVA's contr.poly
+            M <- emmeans::poly.emmc(levs, ...)
+            M[] <- lapply(M, function(x) x / sqrt(sum(x^2)))
+            M
+        })
     } else {
         stop(sprintf("Unknown contrast type: %s", type), call. = FALSE)
     }
