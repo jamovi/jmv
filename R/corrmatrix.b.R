@@ -10,6 +10,8 @@ corrMatrixClass <- R6::R6Class(
         nVars <- length(vars)
         ciw <- self$options$ciWidth
 
+        private$.sizePlot(nVars)
+
         mtord <- FALSE
         for (i in seq_along(vars)) {
             var <- vars[[i]]
@@ -248,20 +250,23 @@ corrMatrixClass <- R6::R6Class(
 
         return(results)
     },
-    .plot=function(image, ggtheme, ...) {
+    .sizePlot=function(nVars) {
+        # a grid of n x n panels: the panels stretch (100 px each), while
+        # the axis labels keep their size
+        nPanels <- max(1, nVars)
+        image <- self$results$plot
+
+        if ( ! is.null(image[['setSize2']]))
+            image$setSize2(100 * nPanels, 100 * nPanels, 50, 30)
+        else  # jamovi before 2.7.16
+            image$setSize(100 * nPanels + 50, 100 * nPanels + 30)
+    },
+    .plot=function(image, ggtheme, theme, ...) {
 
         columns <- unlist(self$options$get('vars'))
 
         if (length(columns) == 0)
             return(FALSE)
-
-        smooth <- GGally::wrap(GGally::ggally_smooth, size = 1, alpha=.3)
-
-        lower <- list(
-            continuous=smooth,
-            combo="facethist",
-            discrete="facetbar",
-            na = "na")
 
         if (self$options$pearson) {
             method <- 'pearson'
@@ -273,40 +278,16 @@ corrMatrixClass <- R6::R6Class(
             method <- 'pearson'
         }
 
-        cor <- function(...) GGally::ggally_cor(..., method=method)
+        data <- lapply(columns, function(column) jmvcore::toNumeric(self$data[[column]]))
+        names(data) <- columns
 
-        if (self$options$get('plotStats'))
-            upper <- list(
-                continuous=cor,
-                combo="box",
-                discrete="facetbar",
-                na="na")
-        else
-            upper <- NULL
+        p <- plotCorrMatrix(
+            data, method=method,
+            density=self$options$plotDens, stats=self$options$plotStats,
+            ggtheme=ggtheme[[1]], theme=theme)
 
-        if (self$options$get('plotDens'))
-            diag <- list(
-                continuous="densityDiag",
-                discrete="barDiag",
-                na="naDiag")
-        else
-            diag <- NULL
-
-        data <- jmvcore::select(self$data, columns)
-        names(data) <- paste0('f', seq_along(columns))
-
-        for (i in seq_along(columns)) {
-            data[[i]] <- jmvcore::toNumeric(data[[i]])
-            attr(data[[i]], 'jmv-desc') <- NULL
-        }
-
-        p <- GGally::ggpairs(
-            data,
-            columnLabels=columns,
-            lower=lower,
-            upper=upper,
-            diag=diag) + ggtheme[[1]] +
-            theme(axis.text = element_text(size = 9))
+        if (is.null(p))
+            return(FALSE)
 
         return(p)
     })

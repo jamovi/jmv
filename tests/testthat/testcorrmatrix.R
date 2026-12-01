@@ -152,3 +152,80 @@ testthat::test_that('corrMatrix does not error on NaN p-values with flagging ena
     corTable <- r$matrix
     testthat::expect_true(is.na(as.numeric(corTable$getCell(rowKey="constant", "var 1[rho]")$value)))
 })
+
+testthat::test_that("correlation matrix plot shows the scatter plots, names, densities and correlations", {
+    # GIVEN three variables
+    data <- list(
+        a = c(1, 2, 3, 4, 5, 6),
+        b = c(2, 1, 4, 3, 6, 5),
+        c = c(6, 4, 5, 2, 3, 1)
+    )
+    theme <- jmvcore:::getGlobalTheme("default", "jmv")
+
+    # WHEN the plot is drawn with densities and correlations
+    p <- jmv:::plotCorrMatrix(data, density=TRUE, stats=TRUE, ggtheme=theme$ggtheme[[1]], theme=theme$theme)
+
+    # THEN it builds, with a 3 x 3 grid of panels
+    testthat::expect_silent(built <- ggplot2::ggplot_build(p))
+    testthat::expect_equal(nrow(built$layout$layout), 9)
+
+    # AND the names are on the diagonal, and the upper panels show the
+    # correlations with their stars
+    labels <- function(geom) unname(unlist(lapply(p$layers, function(l)
+        if (inherits(l$geom, "GeomText") && ! is.null(l$data$label) && identical(l$aes_params$fontface, geom)) l$data$label)))
+    testthat::expect_equal(labels("bold"), c("a", "b", "c"))
+    r <- cor(as.data.frame(data))
+    testthat::expect_equal(
+        sub("[*]+$", "", labels(NULL)),
+        sprintf("%.2f", c(r["a", "b"], r["a", "c"], r["b", "c"]))
+    )
+})
+
+testthat::test_that("correlation matrix plot grows with the number of variables", {
+    # GIVEN four variables
+    data <- data.frame(a = c(1, 2, 3, 4), b = c(2, 1, 4, 3), c = c(4, 2, 3, 1), d = c(1, 3, 2, 4))
+
+    # WHEN the analysis is set up with the plot
+    o <- jmv:::corrMatrixOptions$new(vars=names(data), plots=TRUE)
+    analysis <- jmv:::corrMatrixClass$new(options=o, data=data)
+    analysis$init()
+    image <- analysis$results$plot$.__enclos_env__$private
+
+    # THEN its 4 x 4 panels take 100 px each, plus a fixed 50 x 30 px for
+    # the axis labels
+    testthat::expect_equal(
+        c(image$.widthM, image$.heightM, image$.widthB, image$.heightB),
+        c(400, 400, 50, 30)
+    )
+})
+
+testthat::test_that("scatter plots draw cases at the same place once, with their count", {
+    # GIVEN six cases at four places
+    x <- c(1, 1, 2, 3, 3, 3)
+    y <- c(2, 2, 3, 3, 5, 5)
+
+    # WHEN the scatter plot is summarised
+    s <- jmv:::summariseScatter(x, y)
+
+    # THEN there are four points with counts 2, 1, 1 and 2
+    points <- s$points[order(s$points$x, s$points$y), ]
+    testthat::expect_equal(points$n, c(2, 1, 1, 2))
+
+    # AND the regression line is fitted to all six cases
+    b <- coef(lm(y ~ x))
+    testthat::expect_equal(c(s$line$y, s$line$yend), unname(b[1] + b[2] * c(1, 3)))
+})
+
+testthat::test_that("scatter plots with many distinct points are binned", {
+    # GIVEN 2000 cases at 2000 distinct places
+    x <- seq_len(2000)
+    y <- rev(seq_len(2000))
+
+    # WHEN the scatter plot is summarised
+    s <- jmv:::summariseScatter(x, y, maxPoints=1000, nBins=25)
+
+    # THEN it is binned on the diagonal: 25 bins of 80 cases
+    testthat::expect_null(s$points)
+    testthat::expect_equal(nrow(s$bins), 25)
+    testthat::expect_equal(s$bins$n, rep(80, 25))
+})
