@@ -43,9 +43,9 @@ testthat::test_that('All options in the linreg work (sunny)', {
     testthat::expect_equal(0, modelFitTable[['dev']], tolerance = 1e-3)
     testthat::expect_equal(31.983, modelFitTable[['aic']], tolerance = 1e-3)
     testthat::expect_equal(29.528, modelFitTable[['bic']], tolerance = 1e-3)
-    testthat::expect_equal(1, modelFitTable[['r2mf']], tolerance = 1e-3)
+    testthat::expect_equal(0.422, modelFitTable[['r2mf']], tolerance = 1e-3)
     testthat::expect_equal(0.987, modelFitTable[['r2cs']], tolerance = 1e-3)
-    testthat::expect_equal(1, modelFitTable[['r2n']], tolerance = 1e-3)
+    testthat::expect_equal(0.987, modelFitTable[['r2n']], tolerance = 1e-3)
     testthat::expect_equal(17.505, modelFitTable[['chi']], tolerance = 1e-3)
     testthat::expect_equal(3, modelFitTable[['df']])
     testthat::expect_equal(0.001, modelFitTable[['p']], tolerance = 1e-3)
@@ -153,7 +153,7 @@ testthat::test_that('loglinear works old scenario', {
     coef <- logLin$models[[1]]$coef$asDF
 
     # Test model fit table
-    testthat::expect_equal(1, modelFit$r2mf[1], tolerance = 1e-3)
+    testthat::expect_equal(0.571, modelFit$r2mf[1], tolerance = 1e-3)
     testthat::expect_equal(41.382, modelFit$aic[1], tolerance = 1e-3)
 
     # Test coefficients table
@@ -258,4 +258,39 @@ testthat::test_that("logLinear doesn't depend on or change the global contrasts 
     # THEN the coefficients are the same, and the option is left as it was
     testthat::expect_equal(sum, default)
     testthat::expect_equal(getOption("contrasts"), c("contr.sum", "contr.poly"))
+})
+
+# A 2 x 3 table of counts, N = 116, used by the tests below:
+#          t1  t2  t3
+#    g1    12  25  18
+#    g2    30  22   9
+llData <- data.frame(
+    a = factor(c("g1", "g1", "g1", "g2", "g2", "g2")),
+    b = factor(c("t1", "t2", "t3", "t1", "t2", "t3")),
+    n = c(12, 25, 18, 30, 22, 9)
+)
+
+# n on a and b (references g1 and t1), in one block
+runMain <- function(...) {
+    jmv::logLinear(
+        llData, factors = c("a", "b"), counts = "n", blocks = list(list("a", "b")),
+        refLevels = list(list(var = "a", ref = "g1"), list(var = "b", ref = "t1")),
+        ...
+    )
+}
+
+testthat::test_that("logLinear: McFadden's and Nagelkerke's R² use the log likelihoods", {
+    # GIVEN the counts on a and b, with log likelihoods -19.640685 for the
+    # model and -22.745146 for the intercept-only model
+    # WHEN McFadden's and Nagelkerke's R² are requested
+    r <- runMain(pseudoR2 = c("r2mf", "r2n"))
+
+    # THEN McFadden's is 1 - LL / LL0, and Nagelkerke's divides Cox &
+    # Snell's by its maximum, 1 - exp(2 LL0 / n), over the 6 cells
+    #   Reference: GENLIN /PRINT FIT in SPSS 31 (log likelihoods)
+    ll <- -19.640685
+    ll0 <- -22.745146
+    cs <- 1 - exp(2 * (ll0 - ll) / 6)
+    testthat::expect_equal(cellValue(r$modelFit, 1, "r2mf"), 1 - ll / ll0, tolerance = 1e-6)
+    testthat::expect_equal(cellValue(r$modelFit, 1, "r2n"), cs / (1 - exp(2 * ll0 / 6)), tolerance = 1e-6)
 })
