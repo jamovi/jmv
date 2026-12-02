@@ -180,7 +180,7 @@ testthat::test_that('All options in the cfa work (sunny)', {
     fitMeasuresTable <- r$modelFit$fitMeasures$asDF
     testthat::expect_equal(0.934, fitMeasuresTable[['cfi']], tolerance = 1e-3)
     testthat::expect_equal(0.896, fitMeasuresTable[['tli']], tolerance = 1e-3)
-    testthat::expect_equal(0.059, fitMeasuresTable[['srmr']], tolerance = 1e-3)
+    testthat::expect_equal(0.0642, fitMeasuresTable[['srmr']], tolerance = 1e-3)
     testthat::expect_equal(0.092, fitMeasuresTable[['rmsea']], tolerance = 1e-3)
     testthat::expect_equal(0.071, fitMeasuresTable[['rmseaLower']], tolerance = 1e-3)
     testthat::expect_equal(0.114, fitMeasuresTable[['rmseaUpper']], tolerance = 1e-3)
@@ -319,5 +319,30 @@ testthat::test_that("cfa gives results for an unidentified model instead of cras
         testthat::expect_equal(
             any(grepl("modification indices could not be computed", contents)), mi
         )
+    }
+})
+
+# The Holzinger and Swineford (1939) data, 301 cases with none missing, and
+# the three-factor model of Rosseel (2012), used by the tests below.
+# Reference values are from Rosseel, Y. (2012). lavaan: An R package for
+# structural equation modeling. Journal of Statistical Software, 48(2).
+hs <- lavaan::HolzingerSwineford1939
+
+hsFactors <- list(
+    list(label = "visual", vars = c("x1", "x2", "x3")),
+    list(label = "textual", vars = c("x4", "x5", "x6")),
+    list(label = "speed", vars = c("x7", "x8", "x9"))
+)
+
+testthat::test_that("cfa: SRMR leaves out the saturated means", {
+    for (miss in c("listwise", "fiml")) {
+        # GIVEN the three-factor model, whose free intercepts fit the means
+        # exactly
+        # WHEN SRMR is requested
+        r <- jmv::cfa(hs, factors = hsFactors, resCov = list(), miss = miss, fitMeasures = "srmr")
+
+        # THEN it is the one published for the covariances alone
+        #   Reference: Rosseel (2012)
+        testthat::expect_equal(round(cellValue(r$modelFit$fitMeasures, 1, "srmr"), 3), 0.065, info = miss)
     }
 })
