@@ -573,7 +573,8 @@ cfaClass <- R6::R6Class(
             row[['tli']] <- as.numeric(r['tli'])
             row[['aic']] <- as.numeric(r['aic'])
             row[['bic']] <- as.numeric(r['bic'])
-            row[['srmr']] <- as.numeric(r['srmr'])
+            # the free intercepts fit the means exactly, so their zero residuals would dilute SRMR
+            row[['srmr']] <- as.numeric(r['srmr_bentler_nomean'])
             row[['rmsea']] <- as.numeric(r['rmsea'])
             row[['rmseaLower']] <- as.numeric(r['rmsea.ci.lower'])
             row[['rmseaUpper']] <- as.numeric(r['rmsea.ci.upper'])
