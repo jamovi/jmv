@@ -519,3 +519,27 @@ testthat::test_that("ANOVA: overall model test", {
     #   F = (111.9167 / 3) / (11 / 8) = 27.13131
     testthat::expect_equal(cellValue(r$main, ".", "F"), 27.13131, tolerance = 1e-6)
 })
+
+# Three groups of unequal size, used by the tests below:
+#   a: 2, 4, 6             n 3, mean 4,  sum of squares 8
+#   b: 5, 6, 8, 9          n 4, mean 7,  sum of squares 10
+#   c: 7, 9, 10, 11, 13    n 5, mean 10, sum of squares 20
+#   grand mean 90 / 12 = 7.5
+#   between SS 3 * 3.5^2 + 4 * 0.5^2 + 5 * 2.5^2 = 69 on 2 df, MS 34.5
+#   within SS 8 + 10 + 20 = 38 on 9 df, MS 38 / 9 = 4.222222
+threeGroups <- data.frame(
+    score = c(2, 4, 6, 5, 6, 8, 9, 7, 9, 10, 11, 13),
+    group = factor(rep(c("a", "b", "c"), c(3, 4, 5)))
+)
+
+testthat::test_that("ANOVA: a backslash in a name", {
+    # GIVEN three groups, in variables with backslashes in their names
+    data <- threeGroups
+    names(data) <- c("my\\score", "the\\group")
+
+    # WHEN the ANOVA is run
+    r <- jmv::ANOVA(data, dep = "my\\score", factors = "the\\group")
+
+    # THEN F is the same as with plain names
+    testthat::expect_equal(cellValue(r$main, "the\\group", "F"), 8.171053, tolerance = 1e-6)
+})
