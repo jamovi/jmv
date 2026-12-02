@@ -77,7 +77,7 @@ ancovaClass <- R6::R6Class(
 
                 data <- private$.setContrasts(data)
 
-                formula <- jmvcore::constructFormula(dep, modelTerms)
+                formula <- jmvcore::composeFormula(dep, modelTerms)
                 formula <- stats::as.formula(formula)
 
                 model <- stats::aov(formula, data)
@@ -1075,7 +1075,7 @@ ancovaClass <- R6::R6Class(
 
                     data <- private$.setContrasts(data)
 
-                    formula <- jmvcore::constructFormula(dep, modelTerms)
+                    formula <- jmvcore::composeFormula(dep, modelTerms)
                     formula <- stats::as.formula(formula)
 
                     private$.model <- stats::aov(formula, data)
