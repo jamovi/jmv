@@ -102,7 +102,15 @@ cfaClass <- R6::R6Class(
         #### Compute results ----
         .computeModel = function() {
             for (var in unique(unlist(lapply(self$options$factors, function(x) x$vars)))) {
-                if ( ! isTRUE(stats::var(self$dataProcessed[[jmvcore::toB64(var)]], na.rm=TRUE) > 0)) {
+                column <- self$dataProcessed[[jmvcore::toB64(var)]]
+                if (any(is.infinite(column))) {
+                    jmvcore::reject(
+                        .("Variable '{var}' contains infinite values"),
+                        code=exceptions$dataError,
+                        var=var
+                    )
+                }
+                if ( ! isTRUE(stats::var(column, na.rm=TRUE) > 0)) {
                     jmvcore::reject(
                         .("Variable '{var}' has no variance"),
                         code=exceptions$dataError,
