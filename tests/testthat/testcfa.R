@@ -346,3 +346,16 @@ testthat::test_that("cfa: SRMR leaves out the saturated means", {
         testthat::expect_equal(round(cellValue(r$modelFit$fitMeasures, 1, "srmr"), 3), 0.065, info = miss)
     }
 })
+
+testthat::test_that("cfa: rejects an indicator with no variance", {
+    # GIVEN x2 that is 5 in every case
+    data <- hs
+    data$x2 <- 5
+
+    # WHEN the model is fitted
+    # THEN it is rejected, naming x2
+    testthat::expect_error(
+        jmv::cfa(data, factors = hsFactors, resCov = list()),
+        "Variable 'x2' has no variance"
+    )
+})
