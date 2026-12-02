@@ -1,6 +1,4 @@
-testthat::context('regutils')
-
-testthat::test_that("Correct reference levels are not updated", {
+testthat::test_that("getReferenceLevels: valid reference levels are kept", {
     # GIVEN a dataframe with a factor column
     df <- data.frame(
         var = c('a', 'b', 'c', 'd', 'e'),
@@ -18,7 +16,7 @@ testthat::test_that("Correct reference levels are not updated", {
     testthat::expect_false(length(refLevelsUpdated$changedVars) > 0)
 })
 
-testthat::test_that("Reference levels are set correctly with no original reference levels", {
+testthat::test_that("getReferenceLevels: a missing reference level becomes the first level", {
     # GIVEN a dataframe with a factor column
     df <- data.frame(
         var = c('a', 'b', 'c', 'd', 'e'),
@@ -36,7 +34,7 @@ testthat::test_that("Reference levels are set correctly with no original referen
     testthat::expect_true(length(refLevelsUpdated$changedVars) > 0)
 })
 
-testthat::test_that("Reference levels are corrected with faulty orginal reference levels", {
+testthat::test_that("getReferenceLevels: an unknown reference level becomes the first level", {
     # GIVEN a dataframe with a factor column
     df <- data.frame(
         var = c('a', 'b', 'c', 'd', 'e'),
@@ -54,7 +52,7 @@ testthat::test_that("Reference levels are corrected with faulty orginal referenc
     testthat::expect_true(length(refLevelsUpdated$changedVars) > 0)
 })
 
-testthat::test_that("Reference levels are added when level is not contained in original", {
+testthat::test_that("getReferenceLevels: a variable without a reference level gets its first level", {
     # GIVEN a dataframe with two factors
     df <- data.frame(
         var1 = rep(letters[1:2], length.out=10),
