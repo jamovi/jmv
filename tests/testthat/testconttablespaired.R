@@ -50,3 +50,20 @@ testthat::test_that('All options in the contTablesPaired work (sunny)', {
     testthat::expect_equal(0, testTable[['p[exa]']], tolerance = 1e-3)
     testthat::expect_equal(1600, testTable[['value[n]']])
 })
+
+testthat::test_that("contTablesPaired: no continuity correction beyond 2 x 2", {
+    # GIVEN a 3 x 3 table, which the correction doesn't apply to
+    levels <- c("p", "q", "r")
+    data <- data.frame(
+        a = factor(rep(levels, each = 3), levels = levels),
+        b = factor(rep(levels, 3), levels = levels),
+        n = c(10, 4, 2, 1, 8, 5, 2, 1, 6)
+    )
+
+    # WHEN the corrected χ² is requested
+    r <- jmv::contTablesPaired(data, rows = "a", cols = "b", counts = "n", chiSqCorr = TRUE)
+
+    # THEN it is empty, with a footnote saying why
+    testthat::expect_true(is.nan(cellValue(r$test, 1, "value[cor]")))
+    testthat::expect_match(gsub("\\s+", " ", r$test$asString()), "The continuity correction requires a 2x2 table")
+})

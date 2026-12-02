@@ -104,6 +104,8 @@ contTablesPairedClass <- R6::R6Class(
 
             wocor <- try(stats::mcnemar.test(result, correct=FALSE), silent=TRUE)
             wcor  <- try(stats::mcnemar.test(result, correct=TRUE), silent=TRUE)
+            # mcnemar.test() silently leaves the correction out beyond 2 x 2
+            noCorrection <- nrow(result) == ncol(result) && nrow(result) > 2
             exact <- try(exact2x2::exact2x2(result, paired=TRUE), silent=TRUE)
 
             values <- list()
@@ -118,7 +120,7 @@ contTablesPairedClass <- R6::R6Class(
                 values[['p[mcn]']]  <- wocor$p.value
             }
 
-            if (base::inherits(wcor, 'try-error') || is.na(wcor$statistic)) {
+            if (noCorrection || base::inherits(wcor, 'try-error') || is.na(wcor$statistic)) {
                 values[['value[cor]']] <- NaN
                 values[['df[cor]']] <- ''
                 values[['p[cor]']]  <- ''
@@ -153,7 +155,9 @@ contTablesPairedClass <- R6::R6Class(
                 test$addFootnote(rowNo=1, 'value[mcn]', error)
             }
 
-            if (base::inherits(wcor, 'try-error')) {
+            if (noCorrection) {
+                test$addFootnote(rowNo=1, 'value[cor]', .('The continuity correction requires a 2x2 table'))
+            } else if (base::inherits(wcor, 'try-error')) {
                 error <- jmvcore::extractErrorMessage(wcor)
                 if (error == "'x' must be square with at least two rows and columns")
                     error <- .('McNemar requires a 2x2 table')
