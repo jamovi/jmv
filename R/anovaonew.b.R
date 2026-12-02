@@ -54,7 +54,7 @@ anovaOneWClass <- if (requireNamespace('jmvcore')) R6::R6Class(
 
                 welch <- stats::oneway.test(dep ~ group, data=dataA, var.equal=FALSE)
                 fisher <-  stats::oneway.test(dep ~ group, data=dataA, var.equal=TRUE)
-                residuals <- rstandard(lm(dep ~ group, data=dataA))
+                model <- lm(dep ~ group, data=dataA)
 
                 desc <- tapply(dataA$dep, dataA$group, function (x) {
                     n <- length(x)
@@ -76,7 +76,8 @@ anovaOneWClass <- if (requireNamespace('jmvcore')) R6::R6Class(
                     desc=desc,
                     postHoc=postHoc,
                     levene=levene,
-                    residuals=residuals
+                    residuals=residuals(model),
+                    stdResiduals=rstandard(model)
                 )
             }
 
@@ -388,7 +389,7 @@ anovaOneWClass <- if (requireNamespace('jmvcore')) R6::R6Class(
             for (dep in self$options$deps) {
 
                 image <- plots$get(key=dep)$qq
-                r <- results[[dep]]$residuals
+                r <- results[[dep]]$stdResiduals
                 df <- as.data.frame(qqnorm(r, plot.it=FALSE))
 
                 if (nrow(df) > 10000)
