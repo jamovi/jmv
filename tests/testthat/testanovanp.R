@@ -77,3 +77,24 @@ testthat::test_that('Dunn test excludes rows with a missing group value', {
     testthat::expect_equal(expComp$p, comp$p, tolerance = 1e-3)
     testthat::expect_equal(expComp$padj, comp$padj, tolerance = 1e-3)
 })
+
+# Three groups of unequal size, with ties within and across groups, and b
+# missing one value, used by the tests below:
+#   a: 2.1, 3.5, 3.5, 5.0, 1.2
+#   b: 4.4, 6.0, 7.2, 5.0, missing, 6.6
+#   c: 8.1, 9.0, 7.2, 10.5, 6.0, 11.3, 8.8
+npData <- data.frame(
+    y = c(2.1, 3.5, 3.5, 5.0, 1.2, 4.4, 6.0, 7.2, 5.0, NA, 6.6, 8.1, 9.0, 7.2, 10.5, 6.0, 11.3, 8.8),
+    g = factor(rep(c("a", "b", "c"), c(5, 6, 7)))
+)
+
+testthat::test_that("anovaNP: DSCF p is from the studentized range", {
+    # GIVEN y in three groups, with W 3.2694906, 4.0262297 and 3.3418866
+    # WHEN the DSCF comparisons are requested
+    r <- jmv::anovaNP(npData, deps = "y", group = "g", pairs = TRUE)
+    table <- r$comparisons[[1]]$asDF
+
+    # THEN p is the upper tail of the range of 3 standard normals
+    #   Reference: ptukey(W, 3, Inf, lower.tail = FALSE) in R 4.5
+    testthat::expect_equal(table$p, c(0.054164555, 0.012275824, 0.047598848), tolerance = 1e-6)
+})
