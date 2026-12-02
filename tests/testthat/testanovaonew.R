@@ -85,3 +85,24 @@ testthat::test_that("anovaOneW rejects group variables containing levels with no
         "Factor 'dose' contains levels with no observations: '1'"
     )
 })
+
+# Three groups of unequal size, used by the tests below:
+#   score  a: 2, 4, 6            b: 5, 6, 8, 9          c: 7, 9, 10, 11, 13
+#   y2     a: 1.5, 2.5, missing  b: 3.0, 4.5, 4.0, 6.5  c: 5.0, 9.5, 3.5, 8.0, 12.0
+owData <- data.frame(
+    score = c(2, 4, 6, 5, 6, 8, 9, 7, 9, 10, 11, 13),
+    y2 = c(1.5, 2.5, NA, 3.0, 4.5, 4.0, 6.5, 5.0, 9.5, 3.5, 8.0, 12.0),
+    g = factor(rep(c("a", "b", "c"), c(3, 4, 5)))
+)
+
+testthat::test_that("anovaOneW: Shapiro-Wilk test of the residuals", {
+    # GIVEN score in three groups, with residuals -2, 0, 2, -2, -1, 1, 2,
+    # -3, -1, 0, 1, 3 from the group means
+    # WHEN the normality test is requested
+    r <- jmv::anovaOneW(owData, deps = "score", group = "g", norm = TRUE)
+
+    # THEN it tests those residuals, as the ANOVA does
+    #   Reference: shapiro.test() in R 4.5
+    testthat::expect_equal(cellValue(r$assump$norm, "score", "w"), 0.96501648, tolerance = 1e-6)
+    testthat::expect_equal(cellValue(r$assump$norm, "score", "p"), 0.85228701, tolerance = 1e-6)
+})
