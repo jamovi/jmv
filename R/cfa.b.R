@@ -101,6 +101,16 @@ cfaClass <- R6::R6Class(
 
         #### Compute results ----
         .computeModel = function() {
+            for (var in unique(unlist(lapply(self$options$factors, function(x) x$vars)))) {
+                if ( ! isTRUE(stats::var(self$dataProcessed[[jmvcore::toB64(var)]], na.rm=TRUE) > 0)) {
+                    jmvcore::reject(
+                        .("Variable '{var}' has no variance"),
+                        code=exceptions$dataError,
+                        var=var
+                    )
+                }
+            }
+
             model <- private$.lavaanify()
             std.lv <- self$options$constrain == "facVar"
             missing <- self$options$miss
