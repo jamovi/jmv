@@ -48,3 +48,45 @@ testthat::test_that('All basic options in the ancova work (sunny)', {
         c(NA, -0.014, 0.002, 0.072, 0.247, NA), mainTable[['omegaSq']], tolerance = 1e-3
     )
 })
+
+testthat::test_that("ancova doesn't depend on or change the global contrasts option", {
+    # GIVEN an unbalanced two-factor design
+    df <- data.frame(
+        y = c(3, 5, 4, 6, 8, 7, 9, 6, 5, 7, 10, 12, 11),
+        f = factor(c("a", "a", "a", "b", "b", "b", "c", "c", "a", "b", "c", "c", "c")),
+        g = factor(c("u", "v", "u", "v", "u", "v", "u", "v", "v", "u", "u", "v", "u"))
+    )
+    run <- function() {
+        r <- jmv::ancova(
+            data=df, dep="y", factors=c("f", "g"), ss="3",
+            contrasts=list(list(var="f", type="deviation"), list(var="g", type="none"))
+        )
+        list(r$main$asDF, r$contrasts[[1]]$asDF)
+    }
+
+    # WHEN it runs with the default and with treatment global contrasts
+    default <- run()
+    old <- options(contrasts=c("contr.treatment", "contr.poly"), digits=5)
+    on.exit(options(old))
+    treatment <- run()
+
+    # THEN the results are the same, and the options are left as they were
+    testthat::expect_equal(treatment, default)
+    testthat::expect_equal(getOption("contrasts"), c("contr.treatment", "contr.poly"))
+    testthat::expect_equal(getOption("digits"), 5)
+})
+
+testthat::test_that("ancova leaves the emmeans options as they were", {
+    # GIVEN no emmeans options set
+    old <- options(emmeans=NULL)
+    on.exit(options(old))
+
+    # WHEN running post hoc tests and marginal means
+    jmv::ancova(
+        data=ToothGrowth, dep="len", factors="supp",
+        postHoc=~supp, emMeans=~supp, emmTables=TRUE
+    )
+
+    # THEN the emmeans options are still unset
+    testthat::expect_null(getOption("emmeans"))
+})

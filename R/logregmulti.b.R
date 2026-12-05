@@ -180,9 +180,6 @@ logRegMultiClass <- R6::R6Class(
             if (is.numeric(modelNo))
                 formulas <- formulas[modelNo]
 
-            globalContr <- options('contrasts')$contrasts
-            options('contrasts' = c('contr.treatment', 'contr.poly'))
-            on.exit(options(contrasts=globalContr), add=TRUE)
 
             models <- list()
             for (i in seq_along(formulas)) {
@@ -799,9 +796,7 @@ logRegMultiClass <- R6::R6Class(
                         else
                             weights <- 'cells'
 
-                        suppressMessages({
-                            emmeans::emm_options(sep = ",", parens = "a^")
-
+                        suppressMessages(withEmmOptions({
                             mm <- try(
                                 emmeans::emmeans(
                                     model, formula, cov.reduce=FUN, weights=weights, data=data
@@ -817,7 +812,7 @@ logRegMultiClass <- R6::R6Class(
                                 ),
                                 silent = TRUE
                             )
-                        })
+                        }, sep = ",", parens = "a^"))
 
                         # if (class(mm) == 'try-error')
                         #     jmvcore::reject('No variable named rank in the reference grid')
@@ -1074,6 +1069,7 @@ logRegMultiClass <- R6::R6Class(
             attr(data, 'row.names') <- seq_len(length(data[[1]]))
             attr(data, 'class') <- 'data.frame'
             data <- jmvcore::naOmit(data)
+            data <- setTreatmentContrasts(data)
 
             return(data)
         },

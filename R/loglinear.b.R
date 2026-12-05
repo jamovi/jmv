@@ -60,9 +60,6 @@ logLinearClass <- R6::R6Class(
 
             formulas <- private$.formulas()
 
-            globalContr <- options('contrasts')$contrasts
-            options('contrasts' = c('contr.treatment', 'contr.poly'))
-            on.exit(options(contrasts=globalContr), add=TRUE)
 
             suppressWarnings({
                 suppressMessages({
@@ -480,14 +477,12 @@ logLinearClass <- R6::R6Class(
                         else
                             weights <- 'cells'
 
-                        suppressMessages({
-                            emmeans::emm_options(sep = ",", parens = "a^")
-
+                        suppressMessages(withEmmOptions({
                             mm <- try(
                                 emmeans::emmeans(model, formula, type='response', options=list(level=self$options$ciWidthEmm / 100), weights = weights, data=data),
                                 silent = TRUE
                             )
-                        })
+                        }, sep = ",", parens = "a^"))
 
                         d <- as.data.frame(summary(mm))
                         emmTable[[ j ]] <- d
@@ -675,6 +670,7 @@ logLinearClass <- R6::R6Class(
             attr(data, 'row.names') <- seq_len(length(data[[1]]))
             attr(data, 'class') <- 'data.frame'
             data <- jmvcore::naOmit(data)
+            data <- setTreatmentContrasts(data)
 
             return(data)
         },
