@@ -811,7 +811,6 @@ logRegBinResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                                             height=400,
                                             renderFun=".rocPlot",
                                             visible="(rocPlot)",
-                                            refs="ROCR",
                                             requiresData=TRUE,
                                             clearWith=list(
                                                 "dep",

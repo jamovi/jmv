@@ -273,7 +273,7 @@ descriptivesClass <- R6::R6Class(
                 column <- jmvcore::toNumeric(column)
 
                 stats[['mean']] <- matrixStats::weightedMean(column, weights)
-                stats[['median']] <- matrixStats::weightedMedian(column, weights)
+                stats[['median']] <- wtdQuantile(column, weights=weights, probs=.5)
                 stats[['sum']] <- sum(column * weights)
                 stats[['sd']] <- matrixStats::weightedSd(column, weights)
                 stats[['variance']] <- matrixStats::weightedVar(column, weights)
@@ -286,7 +286,7 @@ descriptivesClass <- R6::R6Class(
                 stats[['ciLower']] <- NaN
                 stats[['ciUpper']] <- NaN
 
-                stats[['iqr']] <- diff(as.numeric(Hmisc::wtd.quantile(column, weights=weights, probs=c(.25,.75))))
+                stats[['iqr']] <- diff(wtdQuantile(column, weights=weights, probs=c(.25,.75)))
                 stats[['skew']] <- NaN
                 stats[['seSkew']] <- NaN
                 stats[['kurt']] <- NaN
@@ -298,7 +298,7 @@ descriptivesClass <- R6::R6Class(
                     pcNEqGr <- self$options$pcNEqGr
 
                     pcEq <- (1:pcNEqGr / pcNEqGr)[-pcNEqGr]
-                    quants <- as.numeric(Hmisc::wtd.quantile(column, weights=weights, probs=pcEq))
+                    quants <- wtdQuantile(column, weights=weights, probs=pcEq)
 
                     for (i in 1:(pcNEqGr-1))
                         stats[[paste0('quant', i)]] <- quants[i]
@@ -309,7 +309,7 @@ descriptivesClass <- R6::R6Class(
                     npcValues <- length(pcValues)
 
                     if ( npcValues > 0 ) {
-                        quants <- as.numeric(Hmisc::wtd.quantile(column, weights=weights, probs=pcValues))
+                        quants <- wtdQuantile(column, weights=weights, probs=pcValues)
                         for (i in 1:npcValues)
                             stats[[paste0('perc', i)]] <- quants[i]
                     }
