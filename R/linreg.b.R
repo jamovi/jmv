@@ -299,7 +299,7 @@ linRegClass <- R6::R6Class(
             return(cooksSummary)
         },
         .computeMahal = function() {
-            mahal <- vector(mode = "list", length(self$nModels))
+            mahal <- vector(mode = "list", self$nModels)
             data <- self$dataProcessed
             for (i in seq_along(self$models)) {
                 terms <- attr(self$models[[i]]$terms, "term.labels")
@@ -353,7 +353,7 @@ linRegClass <- R6::R6Class(
                 if ( ! private$.getIsAliased()[[i]] && length(modelTerms[[i]]) > 1 ) {
                     VIF[[i]] <- car::vif(self$models[[i]])
                 } else {
-                    VIF[[i]] <- c(VIF, list(NULL))
+                    VIF[i] <- list(NULL)
                 }
             }
 

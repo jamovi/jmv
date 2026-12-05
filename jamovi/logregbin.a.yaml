@@ -375,26 +375,6 @@ options:
             `TRUE` or `FALSE` (default), provide VIF and tolerance
             collinearity statistics
 
-    - name: boxTidwell
-      title: Box-Tidwell test
-      type: Bool
-      default: false
-      hidden: true
-      description:
-          R: >
-            `TRUE` or `FALSE` (default), provide Box-Tidwell test
-            for linearity of the logit
-
-    - name: cooks
-      title: Cook's distance
-      type: Bool
-      default: false
-      hidden: true
-      description:
-          R: >
-            `TRUE` or `FALSE` (default), provide summary statistics for
-            the Cook's distance
-
     - name: predictOV
       title: Predicted values
       type: Output
