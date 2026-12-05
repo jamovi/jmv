@@ -130,6 +130,76 @@ tapply = function (X, INDEX, FUN = NULL, ..., simplify = TRUE, drop = TRUE)
     ansmat
 }
 
+#' Weighted quantiles
+#'
+#' Treats the weights as frequencies: R's default (type 7) quantile of
+#' the data with each value repeated by its weight, interpolated in the
+#' same way for non-integer weights (as Hmisc's `wtd.quantile()`).
+#' Values with zero weight are dropped.
+#'
+#' @param x A numeric vector without missing values
+#' @param weights Non-negative weights, one for each value in `x`
+#' @param probs Probabilities between 0 and 1
+#' @return The quantiles, one for each of `probs`
+#' @keywords internal
+wtdQuantile = function(x, weights, probs) {
+    keep <- weights > 0
+    x <- x[keep]
+    weights <- weights[keep]
+
+    values <- sort(unique(x))
+    cumWeights <- cumsum(as.vector(rowsum(weights, x)))
+    n <- cumWeights[length(cumWeights)]
+
+    # the value at (possibly non-integer) position k in the sorted data
+    at <- function(k) values[pmin(findInterval(k, cumWeights, left.open=TRUE) + 1, length(values))]
+
+    pos <- 1 + (n - 1) * probs
+    low <- pmax(floor(pos), 1)
+    high <- pmin(low + 1, n)
+    frac <- pos %% 1
+    (1 - frac) * at(low) + frac * at(high)
+}
+
+#' ROC curve
+#'
+#' The true and false positive rates when classifying as positive the
+#' cases scoring at or above each cutoff: `Inf` (no positives), then the
+#' distinct scores from high to low (as ROCR's `prediction()`).
+#'
+#' @param scores The predicted scores, e.g. fitted probabilities
+#' @param labels The observed classes, coded 0 and 1
+#' @param weights Frequency weights, one for each case; cases with zero
+#'     weight are dropped
+#' @return A data frame with columns `cutoff`, `tpr` and `fpr`
+#' @keywords internal
+rocCurve = function(scores, labels, weights=rep(1, length(scores))) {
+    keep <- weights > 0
+    scores <- scores[keep]
+    labels <- labels[keep]
+    weights <- weights[keep]
+
+    # rowsum() groups by -scores, i.e. from the highest score down
+    tp <- cumsum(rowsum(weights * (labels == 1), -scores)[, 1])
+    fp <- cumsum(rowsum(weights * (labels == 0), -scores)[, 1])
+
+    data.frame(
+        cutoff=c(Inf, sort(unique(scores), decreasing=TRUE)),
+        tpr=c(0, tp) / tp[length(tp)],
+        fpr=c(0, fp) / fp[length(fp)])
+}
+
+#' Area under the ROC curve
+#'
+#' Sums the trapezoids under the curve, so tied scores count half.
+#'
+#' @param roc A ROC curve from `rocCurve()`
+#' @return The area under the curve
+#' @keywords internal
+rocAUC = function(roc) {
+    sum(diff(roc$fpr) * (roc$tpr[-1] + roc$tpr[-nrow(roc)]) / 2)
+}
+
 listItems <- function(self, items, quote = '\'') {
 
     items <- vapply(items, function(x) paste0(quote, x, quote), '', USE.NAMES=FALSE)

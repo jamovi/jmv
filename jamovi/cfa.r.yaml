@@ -420,7 +420,6 @@ items:
       height: 600
       renderFun: .pathDiagram
       visible: (pathDiagram)
-      refs: semPlot
       clearWith:
         - factors
         - resCov
