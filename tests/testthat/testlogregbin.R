@@ -597,6 +597,79 @@ testthat::test_that("classification and AUC count frequency weights as cases", {
     testthat::expect_equal(measures[['auc']], 172 / 224)
 })
 
+testthat::test_that("predicted values include cases with a missing dependent variable", {
+    # GIVEN 8 cases where case 2 misses the dependent and case 4 misses the covariate
+    data <- data.frame(
+        y = factor(c("a", NA, "b", "a", "a", "b", "b", "a")),
+        x = c(1, 2, 3, NA, 5, 6, 7, 8)
+    )
+
+    # WHEN fitting the model on the 6 complete cases and computing predicted values
+    options <- jmv:::logRegBinOptions$new(dep="y", covs="x", blocks=list(list("x")))
+    analysis <- jmv:::logRegBinClass$new(options=options, data=data)
+    analysis$init()
+    analysis$run()
+
+    # THEN case 2 gets a prediction, plogis(-0.597 + 0.119 * 2), case 4 is skipped,
+    # and the predictions keep the original row numbers
+    predicted <- analysis$predicted[[1]]
+    testthat::expect_equal(names(predicted), c("1", "2", "3", "5", "6", "7", "8"))
+    testthat::expect_equal(unname(predicted[["2"]]), plogis(-0.5966 + 0.1192 * 2), tolerance = 1e-3)
+})
+
+testthat::test_that("ROC curve steps through the cutoffs from high to low", {
+    # GIVEN two positives (.9, .8) and two negatives (.8, .3), with a tie at .8
+    scores <- c(.9, .8, .8, .3)
+    labels <- c(1, 1, 0, 0)
+
+    # WHEN the ROC curve is computed
+    roc <- jmv:::rocCurve(scores, labels)
+
+    # THEN each cutoff classifies the scores at or above it as positive
+    testthat::expect_equal(roc$cutoff, c(Inf, .9, .8, .3))
+    testthat::expect_equal(roc$tpr, c(0, .5, 1, 1))
+    testthat::expect_equal(roc$fpr, c(0, 0, .5, 1))
+
+    # AND the AUC is the share of positive-negative pairs ranked correctly,
+    # ties counting half: (1 + 1 + 0.5 + 1) / 4
+    testthat::expect_equal(jmv:::rocAUC(roc), 3.5 / 4)
+})
+
+testthat::test_that("ROC curve and AUC use non-integer weights as they are", {
+    # GIVEN positives scoring .9 and .4 and negatives scoring .6 and .2,
+    # with weights 0.5, 1, 1.5 and 2
+    scores <- c(.9, .4, .6, .2)
+    labels <- c(1, 1, 0, 0)
+    weights <- c(.5, 1, 1.5, 2)
+
+    # WHEN the ROC curve is computed
+    roc <- jmv:::rocCurve(scores, labels, weights)
+
+    # THEN the AUC is the weighted share of positive-negative pairs ranked
+    # correctly: all pairs weigh (0.5 + 1) * (1.5 + 2) = 5.25, and only
+    # (.4, .6) is ranked wrongly, weighing 1 * 1.5
+    testthat::expect_equal(jmv:::rocAUC(roc), (5.25 - 1.5) / 5.25)
+})
+
+testthat::test_that("AUC uses non-integer frequency weights as they are", {
+    # GIVEN the 30 cases above with all weights divided by 4, so some are 0.5
+    data <- data.frame(
+        y = factor(c("no", "yes", "no", "yes", "no", "yes")),
+        x = c(0, 0, 1, 1, 2, 2)
+    )
+    attr(data, "jmv-weights") <- c(8, 2, 6, 4, 2, 8) / 4
+
+    # WHEN requesting the AUC
+    results <- suppressWarnings(jmv::logRegBin(
+        data, dep="y", covs="x", blocks=list(list("x")), auc=TRUE
+    ))
+
+    # THEN it is unchanged, as scaling all weights doesn't change the
+    # share of yes-no pairs ranked correctly (no case is left out)
+    measures <- results$models[[1]]$pred$measures$asDF
+    testthat::expect_equal(measures[['auc']], 172 / 224)
+})
+
 testthat::test_that("model fit table is shown when only Tjur's R2 is requested", {
     # GIVEN a binary logistic regression
     data <- data.frame(

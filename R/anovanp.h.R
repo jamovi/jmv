@@ -119,6 +119,7 @@ anovaNPResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                 title="Dwass-Steel-Critchlow-Fligner pairwise comparisons",
                 items="(deps)",
                 visible="(pairs)",
+                refs="NSM3",
                 clearWith=list(
                     "group"),
                 template=jmvcore::Table$new(
@@ -151,6 +152,7 @@ anovaNPResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                 title="Dunn's pairwise comparisons",
                 items="(deps)",
                 visible="(pairsDunn)",
+                refs="Dunn1964",
                 clearWith=list(
                     "group"),
                 template=jmvcore::Table$new(

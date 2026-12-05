@@ -74,14 +74,6 @@ refs:
         publisher: '[R package]. Retrieved from https://cran.r-project.org/package=mvnormtest'
         url: https://cran.r-project.org/package=mvnormtest
 
-    ROCR:
-        type: 'software'
-        author: Sing, T., Sander, O., Beerenwinkel, N., Lengauer, T., Unterthiner, T., & Ernst, F. G. M.
-        year: 2026
-        title: 'ROCR: Visualizing the Performance of Scoring Classifiers'
-        publisher: '[R package]. Retrieved from https://cran.r-project.org/package=ROCR'
-        url: https://cran.r-project.org/package=ROCR
-
     nnet:
         type: 'software'
         author: Ripley, B., Venables, W.
@@ -105,14 +97,6 @@ refs:
         title: "vcd: Visualizing Categorical Data"
         publisher: '[R package]. Retrieved from https://cran.r-project.org/package=vcd'
         url: https://cran.r-project.org/package=vcd
-
-    vcdExtra:
-        type: 'software'
-        author: Friendly, M., Turner, H., Zeileis, A., Murdoch, D., & Firth, D.
-        year: 2026
-        title: "vcdExtra: 'vcd' Extensions and Additions"
-        publisher: '[R package]. Retrieved from https://cran.r-project.org/package=vcdExtra'
-        url: https://cran.r-project.org/package=vcdExtra
 
     exact2x2:
         type: 'software'
@@ -163,4 +147,40 @@ refs:
         title: "ppcor: Partial and Semi-Partial (Part) Correlation"
         publisher: '[R package]. Retrieved from https://cran.r-project.org/package=ppcor'
         url: https://cran.r-project.org/package=ppcor
+
+    NSM3:
+        type: 'software'
+        author: Schneider, G., Chicken, E., & Becvarik, R.
+        year: 2026
+        title: 'NSM3: Functions and Datasets to Accompany Hollander, Wolfe, and Chicken - Nonparametric Statistical Methods, Third Edition'
+        publisher: '[R package]. Retrieved from https://cran.r-project.org/package=NSM3'
+        url: https://cran.r-project.org/package=NSM3
+
+    biotools:
+        type: 'software'
+        author: da Silva, A. R.
+        year: 2025
+        title: 'biotools: Tools for Biometry and Applied Statistics in Agricultural Science'
+        publisher: '[R package]. Retrieved from https://cran.r-project.org/package=biotools'
+        url: https://cran.r-project.org/package=biotools
+
+    Dunn1964:
+        type: 'article'
+        author: Dunn, O. J.
+        year: 1964
+        title: Multiple comparisons using rank sums
+        publisher: Technometrics
+        volume: 6
+        pages: 241-252
+        url: https://doi.org/10.1080/00401706.1964.10490181
+
+    GoodmanKruskal1954:
+        type: 'article'
+        author: Goodman, L. A., & Kruskal, W. H.
+        year: 1954
+        title: Measures of association for cross classifications
+        publisher: Journal of the American Statistical Association
+        volume: 49
+        pages: 732-764
+        url: https://doi.org/10.1080/01621459.1954.10501231
 ...
