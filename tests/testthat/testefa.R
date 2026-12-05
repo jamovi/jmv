@@ -126,3 +126,56 @@ testthat::test_that('efa works old scenario', {
         fixed=TRUE
     )
 })
+
+testthat::test_that("data is only simulated for parallel analysis", {
+    # GIVEN 15 personality items
+    data <- psych::bfi[1:200, 1:15]
+
+    # WHEN extracting a fixed number of factors
+    results <- jmv::efa(data, vars=names(data), nFactorMethod="fixed", nFactors=2, screePlot=TRUE)
+
+    # THEN no simulated eigenvalues are computed, but the observed ones are still plotted
+    state <- results$eigen$screePlot$state
+    testthat::expect_true(all(is.na(state$eigen[state$type == "Simulations"])))
+    testthat::expect_false(anyNA(state$eigen[state$type == "Data"]))
+})
+
+testthat::test_that("parallel analysis reuses the simulation from the previous run", {
+    # GIVEN a first run of a parallel analysis
+    data <- psych::bfi[1:200, 1:10]
+    options <- jmv:::efaOptions$new(vars=names(data), nFactorMethod="parallel")
+    first <- jmv:::efaClass$new(options=options, data=data)
+    first$init()
+    first$run()
+    previous <- first$results$eigen$state
+
+    # WHEN running again after changing an unrelated option, with the previous state restored
+    options <- jmv:::efaOptions$new(vars=names(data), nFactorMethod="parallel", kmo=TRUE)
+    second <- jmv:::efaClass$new(options=options, data=data)
+    second$init()
+    second$results$eigen$setState(previous)
+    second$run()
+
+    # THEN the simulated eigenvalues are not drawn again
+    testthat::expect_identical(second$results$eigen$state, previous)
+})
+
+testthat::test_that("parallel analysis simulates again when the number of cases changed", {
+    # GIVEN the state of a run on 200 cases
+    data <- psych::bfi[1:200, 1:10]
+    options <- jmv:::efaOptions$new(vars=names(data), nFactorMethod="parallel")
+    first <- jmv:::efaClass$new(options=options, data=data)
+    first$init()
+    first$run()
+    previous <- first$results$eigen$state
+
+    # WHEN running on 150 cases with that state restored
+    second <- jmv:::efaClass$new(options=options, data=data[1:150, ])
+    second$init()
+    second$results$eigen$setState(previous)
+    second$run()
+
+    # THEN a new simulation is stored for the new number of cases
+    testthat::expect_false(identical(second$results$eigen$state$simEigenCI, previous$simEigenCI))
+    testthat::expect_lte(second$results$eigen$state$simulated[[1]], 150)
+})

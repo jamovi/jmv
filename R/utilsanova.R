@@ -9,7 +9,7 @@ setSingularityWarning = function(self) {
     )
 
     setAnalysisNotice(
-        self, message, name="refLevelWarning", type=jmvcore::NoticeType$STRONG_WARNING
+        self, message, name="singularityWarning", type=jmvcore::NoticeType$STRONG_WARNING
     )
 }
 

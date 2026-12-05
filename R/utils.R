@@ -82,6 +82,41 @@ aggregate <- function (x, by, FUN, ..., simplify = TRUE, drop = TRUE)
     y
 }
 
+#' Confidence interval for Cohen's d
+#'
+#' Inverts the noncentral t distribution of the t statistic belonging to
+#' `d` (as SPSS), for one sample or paired data (`n2` missing) or for two
+#' independent samples with a pooled standard deviation. psych's `d.ci()`
+#' does the same, but finds the limits only to about 1e-4.
+#'
+#' @param d Cohen's d
+#' @param n1,n2 The sample sizes; `n2` `NULL` for one sample or pairs
+#' @param alpha 1 minus the confidence level
+#' @return The lower and upper limits, `NA` when they can't be found
+#' @keywords internal
+cohensDCI = function(d, n1, n2=NULL, alpha=.05) {
+    if (is.null(n2)) {
+        k <- 1 / sqrt(n1)
+        df <- n1 - 1
+    } else {
+        k <- sqrt(1 / n1 + 1 / n2)
+        df <- n1 + n2 - 2
+    }
+    t <- d / k
+    if ( ! is.finite(t) || df < 1)
+        return(c(NA, NA))
+
+    # the noncentrality for which t is at the given quantile
+    ncp <- function(p) tryCatch(
+        stats::uniroot(
+            function(x) suppressWarnings(stats::pt(t, df, x)) - p,
+            interval=c(min(-5, -10 * abs(t)), max(5, 10 * abs(t))),
+            tol=1e-10)$root,
+        error=function(e) NA)
+
+    c(ncp(1 - alpha / 2), ncp(alpha / 2)) * k
+}
+
 tapply = function (X, INDEX, FUN = NULL, ..., simplify = TRUE, drop = TRUE)
 {
     FUN <- if (!is.null(FUN))
@@ -158,13 +193,13 @@ listItems <- function(self, items, quote = '\'') {
 #' @param self The analysis object
 #' @param message The message to set
 #' @param name The name of the notice
-#' @param type The type of the notice
+#' @param type The type of the notice, a `jmvcore::NoticeType`
 #' @keywords internal
 setAnalysisNotice = function(self, message, name, type) {
     notice <- jmvcore::Notice$new(
         options = self$options,
-        name = 'warningMessage',
-        type = jmvcore::NoticeType$STRONG_WARNING
+        name = name,
+        type = type
     )
     notice$setContent(message)
     self$results$insert(1, notice)

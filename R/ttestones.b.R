@@ -49,7 +49,7 @@ ttestOneSClass <- R6::R6Class(
                 stdDev <- tryNaN(sd(column))
                 se <- stdDev/sqrt(n)
                 d <- (m-testValue)/stdDev #Cohen's d
-                dCI <- psych::d.ci(d, n1=n, alpha=confIntES)
+                dCI <- cohensDCI(d, n1=n, alpha=confIntES)
 
                 if (is.na(m))
                     m <- NaN
@@ -81,7 +81,7 @@ ttestOneSClass <- R6::R6Class(
                             "ciu[stud]"=res$conf.int[2] - testValue,
                             "es[stud]"=d,
                             "ciles[stud]"=dCI[1],
-                            "ciues[stud]"=dCI[3]))
+                            "ciues[stud]"=dCI[2]))
 
                     } else {
 
