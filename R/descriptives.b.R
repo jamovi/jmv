@@ -1380,7 +1380,7 @@ descriptivesClass <- R6::R6Class(
                     binWidth <- range / (nUniques - 1)
 
                 plot <- ggplot(data=data, aes_string(x=names$x)) +
-                    labs(x=labels$x, y='density')
+                    labs(x=labels$x, y=.('Density'))
 
                 if (self$options$hist)
                     plot <- plot + geom_histogram(
@@ -1463,7 +1463,7 @@ descriptivesClass <- R6::R6Class(
                             fill=fill,
                             color=color
                         ) +
-                        labs(x=labels$x, y='counts')
+                        labs(x=labels$x, y=.('Counts'))
                 } else {
                     plot <-
                         ggplot(
@@ -1476,7 +1476,7 @@ descriptivesClass <- R6::R6Class(
                             width=0.7,
                             color='#333333'
                         ) +
-                        labs(x=labels$x, y='counts', fill=labels$s1)
+                        labs(x=labels$x, y=.('Counts'), fill=labels$s1)
 
                     if (length(splitBy) == 2) {
                         plot <- plot +
@@ -1816,8 +1816,8 @@ descriptivesClass <- R6::R6Class(
                 pcEq <- (1:pcNEqGr / pcNEqGr)[-pcNEqGr]
 
                 private$colArgs$name <- c(colArgs$name, paste0('quant', 1:(pcNEqGr-1)))
-                private$colArgs$title <- c(colArgs$title, paste0(round(pcEq * 100, 2), .('th percentile')))
-                private$colArgs$titleT <- c(colArgs$titleT, paste0(round(pcEq * 100, 2), 'th'))
+                private$colArgs$title <- c(colArgs$title, jmvcore::format(.('{n}th percentile'), n=round(pcEq * 100, 2)))
+                private$colArgs$titleT <- c(colArgs$titleT, jmvcore::format(.('{n}th'), n=round(pcEq * 100, 2)))
                 private$colArgs$superTitle <- c(colArgs$superTitle, rep(.("Percentiles"), pcNEqGr-1))
                 private$colArgs$type <- c(colArgs$type, rep('number', pcNEqGr - 1))
                 private$colArgs$visible <- c(colArgs$visible, rep("(pcEqGr)", pcNEqGr - 1))
@@ -1832,8 +1832,8 @@ descriptivesClass <- R6::R6Class(
                     colArgs <- private$colArgs
 
                     private$colArgs$name <- c(colArgs$name, paste0('perc', 1:npcValues))
-                    private$colArgs$title <- c(colArgs$title, paste0(round(pcValues * 100, 2), .('th percentile')))
-                    private$colArgs$titleT <- c(colArgs$titleT, paste0(round(pcValues * 100, 2), 'th'))
+                    private$colArgs$title <- c(colArgs$title, jmvcore::format(.('{n}th percentile'), n=round(pcValues * 100, 2)))
+                    private$colArgs$titleT <- c(colArgs$titleT, jmvcore::format(.('{n}th'), n=round(pcValues * 100, 2)))
                     private$colArgs$superTitle <- c(colArgs$superTitle, rep(.("Percentiles"), npcValues))
                     private$colArgs$type <- c(colArgs$type, rep('number', npcValues))
                     private$colArgs$visible <- c(colArgs$visible, rep("(pc)", npcValues))

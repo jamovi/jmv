@@ -98,7 +98,7 @@ corrMatrixClass <- R6::R6Class(
             matrix$setNote('hyp', NULL)
             hyp <- 'two.sided'
             if (flag)
-                matrix$setNote('flag', '* p < .05, ** p < .01, *** p < .001')
+                matrix$setNote('flag', .('* p < .05, ** p < .01, *** p < .001'))
         }
 
         if ( ! flag)

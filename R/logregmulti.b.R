@@ -325,7 +325,7 @@ logRegMultiClass <- R6::R6Class(
             for (i in seq_along(self$options$blocks)) {
                 groups$addItem(key=i)
                 group <- groups$get(key=i)
-                group$setTitle(paste("Model",i))
+                group$setTitle(jmvcore::format(.("Model {n}"), n=i))
             }
         },
         .initLrtTables = function() {
@@ -556,7 +556,7 @@ logRegMultiClass <- R6::R6Class(
             table$setNote(
                 "n",
                 jmvcore::format(
-                    "Models estimated using sample size of N={n}",
+                    .("Models estimated using sample size of N={n}"),
                     n=nrow(model.frame(self$models[[1]]))
                 )
             )

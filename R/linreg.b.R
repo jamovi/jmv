@@ -461,7 +461,7 @@ linRegClass <- R6::R6Class(
             for (i in seq_along(self$options$blocks)) {
                 groups$addItem(key=i)
                 group <- groups$get(key=i)
-                group$setTitle(paste("Model",i))
+                group$setTitle(jmvcore::format(.("Model {n}"), n=i))
             }
         },
         .initAnovaTables = function() {
@@ -781,7 +781,7 @@ linRegClass <- R6::R6Class(
             table$setNote(
                 "n",
                 jmvcore::format(
-                    "Models estimated using sample size of N={n}",
+                    .("Models estimated using sample size of N={n}"),
                     n=length(models[[1]]$fitted.values)
                 )
             )
@@ -857,7 +857,7 @@ linRegClass <- R6::R6Class(
                 table$setRow(rowKey='.RES', values = row)
 
                 if ( private$.getIsAliased()[[i]] )
-                    table$setNote("alias", .(SINGULAR_WARNING))
+                    table$setNote("alias", .("Linear model contains aliased coefficients (singular fit)"))
             }
         },
         .populateCoefTables = function() {
@@ -921,7 +921,7 @@ linRegClass <- R6::R6Class(
                     table$setRow(rowKey=jmvcore::composeTerm(term), values=row)
 
                     if ( private$.getIsAliased()[[i]] )
-                        table$setNote("alias", .(SINGULAR_WARNING))
+                        table$setNote("alias", .("Linear model contains aliased coefficients (singular fit)"))
                 }
             }
         },
@@ -1033,7 +1033,7 @@ linRegClass <- R6::R6Class(
                 }
 
                 if ( private$.getIsAliased()[[i]] )
-                    table$setNote("alias", .(SINGULAR_WARNING))
+                    table$setNote("alias", .("Linear model contains aliased coefficients (singular fit)"))
             }
         },
         .populateEmmTables = function() {

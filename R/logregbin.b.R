@@ -506,7 +506,7 @@ logRegBinClass <- if (requireNamespace('jmvcore')) R6::R6Class(
             for (i in seq_along(private$.getModelTerms())) {
                 groups$addItem(key=i)
                 group <- groups$get(key=i)
-                group$setTitle(paste(.("Model"),i))
+                group$setTitle(jmvcore::format(.("Model {n}"), n=i))
             }
         },
         .initLrtTables = function() {
@@ -828,7 +828,7 @@ logRegBinClass <- if (requireNamespace('jmvcore')) R6::R6Class(
             table$setNote(
                 "n",
                 jmvcore::format(
-                    "Models estimated using sample size of N={n}",
+                    .("Models estimated using sample size of N={n}"),
                     n=sum(self$models[[1]]$prior.weights)
                 )
             )
