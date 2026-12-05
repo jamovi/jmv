@@ -181,7 +181,7 @@ options:
             `TRUE` or `FALSE` (default), perform Shapiro-Wilk tests of normality
 
     - name: qq
-      title: Q-Q Plot
+      title: Q-Q plot
       type: Bool
       default: false
       description:
@@ -249,7 +249,7 @@ options:
         - name: tukey
           title: Tukey
         - name: scheffe
-          title: Scheffe
+          title: Scheffé
         - name: bonf
           title: Bonferroni
         - name: holm
@@ -261,7 +261,7 @@ options:
             the post-hoc multiple comparisons corrections to use.
           R: >
             one or more of `'none'`, `'tukey'`, `'scheffe'`, `'bonf'`, or `'holm'`;
-            provide no, Tukey, Scheffe, Bonferroni, and Holm Post Hoc corrections
+            provide no, Tukey, Scheffé, Bonferroni, and Holm Post Hoc corrections
             respectively
 
     - name: postHocES

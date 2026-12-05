@@ -180,12 +180,12 @@ options:
             `TRUE` or `FALSE` (default), provide the contingency coefficient
 
     - name: phiCra
-      title: Phi and Cramer's V
+      title: Phi and Cramér's V
       type: Bool
       default: false
       description:
           R: >
-            `TRUE` or `FALSE` (default), provide Phi and Cramer's V
+            `TRUE` or `FALSE` (default), provide Phi and Cramér's V
 
     - name: diffProp
       title: Difference in proportions
@@ -428,7 +428,7 @@ options:
       default: 2.0
       description:
         R: >
-          A numeric value (default: 2.0), highlight Pearson residuals above this threshold in the post hoc tests table.
+          A numeric value (default: 2.0), highlight Pearson residuals whose absolute value is above this threshold in the post hoc tests table.
 
     - name: resS
       title: Standardized residuals (adjusted Pearson)
@@ -444,7 +444,7 @@ options:
       default: 2.0
       description:
         R: >
-          A numeric value (default: 2.0), highlight standardized residuals above this threshold in the post hoc tests table.
+          A numeric value (default: 2.0), highlight standardized residuals whose absolute value is above this threshold in the post hoc tests table.
 
     - name: resA
       title: Deviance residuals (Poisson GLM)
@@ -460,5 +460,5 @@ options:
       default: 2.0
       description:
         R: >
-          A numeric value (default: 2.0), highlight deviance residuals above this threshold in the post hoc tests table.
+          A numeric value (default: 2.0), highlight deviance residuals whose absolute value is above this threshold in the post hoc tests table.
 ...

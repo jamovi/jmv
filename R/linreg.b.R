@@ -236,7 +236,7 @@ linRegClass <- R6::R6Class(
             if (any(weights < 0)) {
                 jmvcore::reject(
                     .("'{var}' contains negative values. Negative weights are not permitted."),
-                    var=legacy_weights
+                    var=if (is.null(legacy_weights)) attr(self$data, "jmv-weights-name") else legacy_weights
                 )
             }
 
@@ -561,7 +561,7 @@ linRegClass <- R6::R6Class(
 
                 group <- groups[[i]]$dataSummary
 
-                if (length(modelCovs) == 1) {
+                if (length(modelCovs) < 2) {
                     mahalNote <- jmvcore::Notice$new(
                         options = self$options,
                         name = 'warningMessage',

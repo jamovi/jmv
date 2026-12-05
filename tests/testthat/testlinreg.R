@@ -815,3 +815,36 @@ testthat::test_that("linReg rejects data with no rows left after missing values"
         ignore.case=TRUE
     )
 })
+
+testthat::test_that("negative global weights are rejected with the weights variable name", {
+    # GIVEN data weighted by a variable called 'w' with one negative value
+    data <- data.frame(y = c(1, 3, 2, 5, 4, 6, 8, 7), x = 1:8)
+    attr(data, "jmv-weights") <- c(1, 1, 1, -1, 1, 1, 1, 1)
+    attr(data, "jmv-weights-name") <- "w"
+
+    # WHEN running a linear regression
+    # THEN the error names the weights variable
+    testthat::expect_error(
+        jmv::linReg(data, dep="y", covs="x", blocks=list(list("x"))),
+        "'w' contains negative values"
+    )
+})
+
+testthat::test_that("Mahalanobis distance explains why a model without covariates has none", {
+    # GIVEN a model with a factor but no covariates
+    data <- data.frame(
+        y = c(1, 3, 2, 5, 4, 6, 8, 7),
+        f = factor(c("a", "b", "a", "b", "a", "b", "a", "b"))
+    )
+
+    # WHEN requesting Mahalanobis distances
+    results <- jmv::linReg(data, dep="y", factors="f", blocks=list(list("f")), mahal=TRUE)
+
+    # THEN the empty table is hidden and a notice explains why
+    dataSummary <- results$models[[1]]$dataSummary
+    testthat::expect_false(dataSummary$mahal$visible)
+    testthat::expect_match(
+        gsub("\\s+", " ", dataSummary[[1]]$asString()),
+        "Mahalanobis distance can only be calculated for models with two or more covariates"
+    )
+})

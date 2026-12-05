@@ -129,7 +129,7 @@ options:
             `TRUE` or `FALSE` (default), provide χ² with continuity correction
 
     - name: exact
-      title: Log odds ratio exact
+      title: Exact log odds ratio
       type: Bool
       default: false
       description:

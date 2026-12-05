@@ -74,7 +74,7 @@ children:
               - type: CheckBox
                 name: qq
   - type: CollapseBox
-    label: Post-Hoc Tests
+    label: Post Hoc Tests
     collapsed: true
     stretchFactor: 1
     children:
@@ -89,7 +89,7 @@ children:
             stretchFactor: 1
             children:
               - type: Label
-                label: Post-Hoc Test
+                label: Post Hoc Test
                 children:
                   - type: RadioButton
                     name: phMethod_none

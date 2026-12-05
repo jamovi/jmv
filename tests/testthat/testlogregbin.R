@@ -613,3 +613,17 @@ testthat::test_that("model fit table is shown when only Tjur's R2 is requested",
     # THEN the model fit table is visible
     testthat::expect_true(results$modelFit$visible)
 })
+
+testthat::test_that("classification table title names the dependent variable", {
+    # GIVEN a binary dependent variable called 'outcome'
+    data <- data.frame(
+        outcome = factor(c("a", "b", "a", "b", "a", "b", "b", "a")),
+        x = c(1, 2, 3, 4, 5, 6, 7, 8)
+    )
+
+    # WHEN requesting the classification table
+    results <- jmv::logRegBin(data, dep="outcome", covs="x", blocks=list(list("x")), class=TRUE)
+
+    # THEN its title includes the variable name
+    testthat::expect_equal(results$models[[1]]$pred$class$title, "Classification Table – outcome")
+})

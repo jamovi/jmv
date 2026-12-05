@@ -138,8 +138,8 @@ anovaOneWClass <- if (requireNamespace('jmvcore')) R6::R6Class(
                 return()
 
             levels <- levels(self$data[[group]])
-            gamesHowellTableTitle <- .('Games-Howell Post-Hoc Test \u2013 {dep}')
-            tukeyTableTitle <- .('Tukey Post-Hoc Test \u2013 {dep}')
+            gamesHowellTableTitle <- .('Games-Howell Post Hoc Test \u2013 {dep}')
+            tukeyTableTitle <- .('Tukey Post Hoc Test \u2013 {dep}')
 
             for (i in seq_along(deps)) {
 

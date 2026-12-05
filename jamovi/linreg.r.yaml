@@ -218,7 +218,7 @@ items:
                   format: zto,pvalue
 
                 - name: stdEst
-                  title: Stand. Estimate
+                  title: Std. Estimate
                   type: number
                   visible: (stdEst)
 

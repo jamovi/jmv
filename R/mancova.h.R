@@ -138,7 +138,7 @@ mancovaResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                         `visible`="(multivar:pillai)"),
                     list(
                         `name`="stat[pillai]", 
-                        `title`="value", 
+                        `title`="Value", 
                         `type`="number", 
                         `visible`="(multivar:pillai)"),
                     list(
@@ -176,7 +176,7 @@ mancovaResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                         `visible`="(multivar:wilks)"),
                     list(
                         `name`="stat[wilks]", 
-                        `title`="value", 
+                        `title`="Value", 
                         `type`="number", 
                         `visible`="(multivar:wilks)"),
                     list(
@@ -214,7 +214,7 @@ mancovaResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                         `visible`="(multivar:hotel)"),
                     list(
                         `name`="stat[hotel]", 
-                        `title`="value", 
+                        `title`="Value", 
                         `type`="number", 
                         `visible`="(multivar:hotel)"),
                     list(
@@ -252,7 +252,7 @@ mancovaResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                         `visible`="(multivar:roy)"),
                     list(
                         `name`="stat[roy]", 
-                        `title`="value", 
+                        `title`="Value", 
                         `type`="number", 
                         `visible`="(multivar:roy)"),
                     list(

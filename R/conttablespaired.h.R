@@ -172,7 +172,7 @@ contTablesPairedResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6
                         `name`="name[exa]", 
                         `title`="", 
                         `type`="text", 
-                        `content`="Log odds ratio exact", 
+                        `content`="Exact log odds ratio", 
                         `visible`="(exact)", 
                         `refs`="exact2x2"),
                     list(
