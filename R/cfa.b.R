@@ -101,6 +101,24 @@ cfaClass <- R6::R6Class(
 
         #### Compute results ----
         .computeModel = function() {
+            for (var in unique(unlist(lapply(self$options$factors, function(x) x$vars)))) {
+                column <- self$dataProcessed[[jmvcore::toB64(var)]]
+                if (any(is.infinite(column))) {
+                    jmvcore::reject(
+                        .("Variable '{var}' contains infinite values"),
+                        code=exceptions$dataError,
+                        var=var
+                    )
+                }
+                if ( ! isTRUE(stats::var(column, na.rm=TRUE) > 0)) {
+                    jmvcore::reject(
+                        .("Variable '{var}' has no variance"),
+                        code=exceptions$dataError,
+                        var=var
+                    )
+                }
+            }
+
             model <- private$.lavaanify()
             std.lv <- self$options$constrain == "facVar"
             missing <- self$options$miss
@@ -573,7 +591,8 @@ cfaClass <- R6::R6Class(
             row[['tli']] <- as.numeric(r['tli'])
             row[['aic']] <- as.numeric(r['aic'])
             row[['bic']] <- as.numeric(r['bic'])
-            row[['srmr']] <- as.numeric(r['srmr'])
+            # the free intercepts fit the means exactly, so their zero residuals would dilute SRMR
+            row[['srmr']] <- as.numeric(r['srmr_bentler_nomean'])
             row[['rmsea']] <- as.numeric(r['rmsea'])
             row[['rmseaLower']] <- as.numeric(r['rmsea.ci.lower'])
             row[['rmseaUpper']] <- as.numeric(r['rmsea.ci.upper'])
