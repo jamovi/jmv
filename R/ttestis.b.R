@@ -281,7 +281,7 @@ ttestISClass <- R6::R6Class(
                             if ( ! is.na(m1) && m2 < m1)
                                 res <- res2
 
-                            biSerial <- 1 - (2 * m1 / (n[1] * n[2]))
+                            biSerial <- 2 * m1 / (n[1] * n[2]) - 1
                         }
                     }
 
@@ -316,7 +316,7 @@ ttestISClass <- R6::R6Class(
                         message <- extractErrorMessage(res)
                         if (message == 'grouping factor must have exactly 2 levels')
                             message <- .('One or both groups do not contain enough observations')
-                        else if (message == 'not enough observations')
+                        else if (startsWith(message, 'not enough'))
                             message <- .('One or both groups do not contain enough observations')
                         else if (message == 'cannot compute confidence interval when all observations are tied')
                             message <- .('All observations are tied')

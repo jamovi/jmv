@@ -104,3 +104,55 @@ testthat::test_that("ttestOneS's Cohen's d CI matches SPSS", {
     testthat::expect_equal(cell("ciles[stud]"), 0.15532213242445, tolerance=1e-6)
     testthat::expect_equal(cell("ciues[stud]"), 1.6514089211793, tolerance=1e-6)
 })
+
+testthat::test_that("ttestOneS: Shapiro-Wilk footnote with fewer than three observations", {
+    # GIVEN two observations
+    data <- data.frame(score = c(1, 2))
+
+    # WHEN the normality test is requested
+    r <- jmv::ttestOneS(data, vars = "score", norm = TRUE)
+
+    # THEN W is NaN, with a footnote
+    cell <- r$normality$getCell(rowKey = "score", "w")
+    testthat::expect_true(is.nan(cell$value))
+    testthat::expect_equal(unlist(cell$footnotes), "Too few observations (N < 3) to compute statistic")
+})
+
+testthat::test_that("ttestOneS: Wilcoxon footnote for infinite values", {
+    # GIVEN scores with an infinite value
+    data <- data.frame(score = c(4, 6.5, Inf, 10, 2.5, 8, 9.5))
+
+    # WHEN the Wilcoxon signed-rank test is run
+    r <- jmv::ttestOneS(data, vars = "score", students = FALSE, wilcoxon = TRUE)
+
+    # THEN W is NaN, with a footnote
+    cell <- r$ttest$getCell(rowKey = "score", "stat[wilc]")
+    testthat::expect_true(is.nan(cell$value))
+    testthat::expect_equal(unlist(cell$footnotes), "Variable contains infinite values")
+})
+
+testthat::test_that("ttestOneS: Wilcoxon footnote when every score is at the test value", {
+    # GIVEN scores that are all 3
+    data <- data.frame(score = c(3, 3, 3, 3))
+
+    # WHEN the Wilcoxon signed-rank test is run against 3
+    r <- jmv::ttestOneS(data, vars = "score", testValue = 3, students = FALSE, wilcoxon = TRUE)
+
+    # THEN W is NaN, with a footnote
+    cell <- r$ttest$getCell(rowKey = "score", "stat[wilc]")
+    testthat::expect_true(is.nan(cell$value))
+    testthat::expect_equal(unlist(cell$footnotes), "All observations are tied")
+})
+
+testthat::test_that("ttestOneS: Bayes factor footnote when every score is at the test value", {
+    # GIVEN scores that are all 3
+    data <- data.frame(score = c(3, 3, 3, 3))
+
+    # WHEN the Bayes factor against 3 is requested
+    r <- jmv::ttestOneS(data, vars = "score", testValue = 3, students = FALSE, bf = TRUE)
+
+    # THEN BF10 is NaN, with a footnote
+    cell <- r$ttest$getCell(rowKey = "score", "stat[bf]")
+    testthat::expect_true(is.nan(cell$value))
+    testthat::expect_equal(unlist(cell$footnotes), "All observations are tied")
+})

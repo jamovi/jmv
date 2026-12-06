@@ -111,6 +111,10 @@ ttestOneSClass <- R6::R6Class(
                         res <- createError(.('Variable is not numeric'))
                     } else if (length(column) == 0) {
                         res <- createError(.('Variable does not contain enough observations'))
+                    } else if (any(is.infinite(column))) {
+                        res <- createError(.('Variable contains infinite values'))
+                    } else if (all(column == testValue)) {
+                        res <- createError(.('All observations are tied'))
                     } else {
                         # R >= 4.6 keeps zero-differences in the signed-rank statistic
                         # regardless of the 'exact' argument, which shifts the statistic,
@@ -181,16 +185,15 @@ ttestOneSClass <- R6::R6Class(
                 }
 
                 # Normality test table
+                normFootnote <- NULL
                 if (n < 3) {
 
-                    normality$addFootnote(rowNo=i, "w",
-                                          .("Too few observations (N < 3) to compute statistic"))
+                    normFootnote <- .("Too few observations (N < 3) to compute statistic")
                     res <- list(statistic=NaN, p.value='')
 
                 } else if (n > 5000) {
 
-                    normality$addFootnote(rowNo=i, "w",
-                                          .("Too many observations (N > 5000) to compute statistic"))
+                    normFootnote <- .("Too many observations (N > 5000) to compute statistic")
                     res <- list(statistic=NaN, p.value='')
 
                 }
@@ -204,6 +207,8 @@ ttestOneSClass <- R6::R6Class(
                 normality$setRow(rowNo=i, list(
                     w=res$statistic,
                     p=res$p.value))
+                if ( ! is.null(normFootnote))
+                    normality$addFootnote(rowNo=i, "w", normFootnote)
 
                 ## Descriptives table
                 desc$setRow(rowNo=i, list(num=n, mean=m, median=med, sd=stdDev, se=se))
@@ -235,6 +240,9 @@ ttestOneSClass <- R6::R6Class(
                         res <- createError(.('Variable is not numeric'))
                     } else if (any(is.infinite(column))) {
                         res <- createError(.('Variable contains infinite values'))
+                    } else if (n > 1 && all(column == testValue)) {
+                        # ttestBF() fails here without a clear message
+                        res <- createError(.('All observations are tied'))
                     } else {
 
                         if (self$options$get('hypothesis') == 'gt') {
