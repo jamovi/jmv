@@ -33,7 +33,7 @@ by design. What remains:
 
 - observations are independent of one another;
 - each continuous predictor is linearly related to the **log odds** of the
-  outcome, which is what the Box-Tidwell test checks;
+  outcome;
 - no severe multicollinearity among predictors.
 
 Two practical requirements matter as much as the formal assumptions. Logistic
@@ -123,10 +123,6 @@ proportions; see
 ### Assumption Checks
 
 - **Collinearity statistics** — VIF and tolerance per predictor.
-- **Box-Tidwell test** — tests linearity of the continuous predictors against
-  the log odds.
-- **Cook's distance** — identifies cases that disproportionately influence the
-  fit.
 
 Logistic regression drops the normality and constant-variance assumptions, so
 the checks here differ from the linear model's; see
@@ -188,13 +184,10 @@ the log odds, are what you would report. Then tick **Classification table** and
 - Tjur, T. (2009). Coefficients of determination in logistic regression models.
   *The American Statistician, 63*(4), 366–372.
 
-Likelihood ratio tests and collinearity statistics are computed with car, ROC
-analysis with ROCR, and estimated marginal means with emmeans.
+Likelihood ratio tests and collinearity statistics are computed with car, and
+estimated marginal means with emmeans.
 
 - Fox, J., Weisberg, S., & Price, B. (2026). *car: Companion to Applied
   Regression* [R package].
-- Sing, T., Sander, O., Beerenwinkel, N., Lengauer, T., Unterthiner, T., &
-  Ernst, F. G. M. (2026). *ROCR: Visualizing the Performance of Scoring
-  Classifiers* [R package].
 - Lenth, R., & Piaskowski, J. (2026). *emmeans: Estimated Marginal Means, aka
   Least-Squares Means* [R package].
