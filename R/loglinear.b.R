@@ -710,9 +710,14 @@ logLinearClass <- R6::R6Class(
             nullDev <- model$null.deviance
             n <- length(model$fitted.values)
 
-            r2mf <- 1 - dev/nullDev
+            # for counts the deviance isn't -2LL, so use the log likelihoods;
+            # the null model's follows from the likelihood ratio
+            ll <- as.numeric(stats::logLik(model))
+            ll0 <- ll - (nullDev - dev) / 2
+
+            r2mf <- 1 - ll / ll0
             r2cs <- 1 - exp(-(nullDev - dev) / n)
-            r2n <- r2cs / (1 - exp(-nullDev / n))
+            r2n <- r2cs / (1 - exp(2 * ll0 / n))
 
             return(list(r2mf=r2mf, r2cs=r2cs, r2n=r2n))
         },
