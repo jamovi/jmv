@@ -63,7 +63,6 @@ sample is the ordinary case, not a contradiction.
 | Box's M | Equal covariance matrices | Very sensitive; not a pass/fail gate |
 | Durbin-Watson | Independence of residuals | Meaningful when cases have an order, such as time |
 | VIF, tolerance | Multicollinearity | Predictors overlapping, not a model assumption as such |
-| Box-Tidwell | Linearity of the log odds | For logistic models |
 
 ## What to do when one fails
 

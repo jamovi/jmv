@@ -127,6 +127,9 @@ correlations — something no coefficient in the table would reveal.
 - Kendall, M. G. (1938). A new measure of rank correlation. *Biometrika,
   30*(1/2), 81–93.
 
-The scatterplot matrix is drawn with GGally.
+The scatterplot matrix is drawn with ggplot2.
 
-- Schloerke, B. (2025). *GGally: Extension to 'ggplot2'* [R package].
+- Wickham, H., Chang, W., Henry, L., Pedersen, T. L., Takahashi, K., Wilke,
+  C., Woo, K., Yutani, H., Dunnington, D., van den Brand, T., & Posit, PBC
+  (2026). *ggplot2: Create Elegant Data Visualisations Using the Grammar of
+  Graphics* [R package].
