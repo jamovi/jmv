@@ -60,7 +60,7 @@ least one false positive climbs with each. A correction holds that chance down.
 | **Tukey** | Comparing all pairs. The default, and the right choice for the usual case |
 | **Holm** | Comparing a chosen subset. Uniformly more powerful than Bonferroni |
 | **Bonferroni** | A few planned comparisons. Simple, widely recognised, conservative |
-| **Scheffe** | Arbitrary comparisons decided after seeing the data. Very conservative |
+| **Scheffé** | Arbitrary comparisons decided after seeing the data. Very conservative |
 | **No correction** | Rarely defensible for pairwise comparisons |
 
 Two practical notes. **Holm dominates Bonferroni** — it rejects everything
@@ -82,7 +82,7 @@ pattern spread thinly across several groups can be detectable in aggregate and
 in no single pair.
 
 **A significant pair, no significant *F*.** Rarer, and mostly a sign that the
-correction is doing less work than the *F*'s single test did. Scheffe is the
+correction is doing less work than the *F*'s single test did. Scheffé is the
 one correction guaranteed to agree with the *F*: nothing is significant under
 it unless the omnibus test was.
 

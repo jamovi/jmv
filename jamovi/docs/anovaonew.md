@@ -89,7 +89,7 @@ cases.
 See [checking assumptions](topics/assumption-checks.md) for why these tests
 mislead in very small and very large samples, and what to do when one fails.
 
-### Post-Hoc Tests
+### Post Hoc Tests
 
 Having found that the groups are not all equal, post-hoc tests compare them
 pair by pair, correcting for the number of comparisons made. This analysis
@@ -148,7 +148,7 @@ Variable**.
 
 Leave **Welch's** ticked, and add **Descriptives plots** so you can see the
 three group means. Under Assumption Checks tick **Homogeneity test** to see
-whether the equal-variance assumption would have held. Then set **Post-Hoc
+whether the equal-variance assumption would have held. Then set **Post Hoc
 Test** to Games-Howell to find out which species actually differ from which.
 
 ## References

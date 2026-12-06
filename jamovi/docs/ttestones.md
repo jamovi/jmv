@@ -50,8 +50,8 @@ row in the results table. All of them are compared against the same test value.
 - **Bayes factor** — reports a Bayes factor rather than a p-value, quantifying
   the evidence for *both* hypotheses. The **Prior** is the Cauchy scale
   parameter (default 0.707); larger values place more weight on large effects.
-- **Wilcoxon rank** — the signed-rank test, which does not assume normality and
-  tests the median against the test value.
+- **Wilcoxon signed-rank** — does not assume normality, and tests the median
+  against the test value.
 
 Observations exactly equal to the test value contribute a difference of zero.
 These are dropped before the Wilcoxon test is computed, so its N can be smaller
@@ -168,5 +168,3 @@ Bayes factors are computed with BayesFactor.
 - Morey, R. D., Rouder, J. N., Jamil, T., Urbanek, S., Forner, K., & Ly, A.
   (2026). *BayesFactor: Computation of Bayes Factors for Common Designs* [R
   package].
-- Revelle, W. (2026). *psych: Procedures for Psychological, Psychometric, and
-  Personality Research* [R package].

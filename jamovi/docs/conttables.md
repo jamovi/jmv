@@ -38,7 +38,7 @@ counts** and look.
 
 The test is sensitive to sample size in both directions: in a very large table
 a trivial association will be significant, and in a small one a substantial
-association may not be. Read the effect sizes — Cramer's V, the odds ratio —
+association may not be. Read the effect sizes — Cramér's V, the odds ratio —
 alongside the p-value.
 
 ## Options
@@ -82,8 +82,8 @@ Relative risk is the ratio of probabilities and is the more intuitive; the odds
 ratio is the ratio of odds, is what logistic regression estimates, and is
 further from 1 than the relative risk whenever the outcome is common.
 
-**Nominal** effect sizes — **Contingency coefficient** and **Phi and Cramer's
-V**. Cramer's V is the general-purpose choice, running from 0 to 1 regardless
+**Nominal** effect sizes — **Contingency coefficient** and **Phi and Cramér's
+V**. Cramér's V is the general-purpose choice, running from 0 to 1 regardless
 of table size.
 
 **Ordinal** measures — **Gamma** and **Kendall's tau-b** — apply when both
@@ -148,7 +148,7 @@ an interval excluding 1 rather than 0.
 
 ### Nominal
 
-Contingency coefficient, phi and Cramer's V — the effect sizes to report
+Contingency coefficient, phi and Cramér's V — the effect sizes to report
 alongside a significant χ².
 
 ### Gamma, Kendall's Tau-b, Mantel-Haenszel Test for Trend
@@ -174,7 +174,7 @@ empty since the data are one row per person.
 
 Tick **Expected counts** to check none are too small, and **Row** percentages
 so each region's education profile is directly comparable. Add **Phi and
-Cramer's V** for an effect size. If the χ² is significant, tick **Standardized
+Cramér's V** for an effect size. If the χ² is significant, tick **Standardized
 residuals (adjusted Pearson)** to see which cells are responsible.
 
 ## References
@@ -183,10 +183,7 @@ residuals (adjusted Pearson)** to see which cells are responsible.
   the probable... *Philosophical Magazine, 50*(302), 157–175.
 - Agresti, A. (2013). *Categorical Data Analysis* (3rd ed.). Wiley.
 
-Nominal effect sizes and odds ratios are computed with vcd, and gamma with
-vcdExtra.
+Nominal effect sizes and odds ratios are computed with vcd.
 
 - Meyer, D., Zeileis, A., Hornik, K., Gerber, F., & Friendly, M. (2024). *vcd:
   Visualizing Categorical Data* [R package].
-- Friendly, M., Turner, H., Zeileis, A., Murdoch, D., & Firth, D. (2026).
-  *vcdExtra: 'vcd' Extensions and Additions* [R package].

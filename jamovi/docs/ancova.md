@@ -116,7 +116,7 @@ Polynomial — with Polynomial the natural choice for ordered levels.
 
 ### Post Hoc Tests
 
-All-pairs comparisons with a **Correction**: Tukey (the default), Scheffe,
+All-pairs comparisons with a **Correction**: Tukey (the default), Scheffé,
 Bonferroni, Holm, or none. **Effect size** adds Cohen's d per comparison, with
 an optional **Confidence interval**.
 

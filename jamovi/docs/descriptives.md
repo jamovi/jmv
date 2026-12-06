@@ -105,12 +105,11 @@ quantify any asymmetry you see in the histograms.
 
 ## References
 
-Weighted statistics are computed with matrixStats and Hmisc; the plots are
-drawn with ggplot2 and ggridges.
+Weighted means, standard deviations and variances are computed with
+matrixStats; the plots are drawn with ggplot2 and ggridges.
 
 - Bengtsson, H. (2025). *matrixStats: Functions that Apply to Rows and Columns
   of Matrices* [R package].
-- Harrell, F. E., Jr. (2026). *Hmisc: Harrell Miscellaneous* [R package].
 - Wickham, H., Chang, W., Henry, L., Pedersen, T. L., Takahashi, K., Wilke,
   C., Woo, K., Yutani, H., Dunnington, D., van den Brand, T., & Posit, PBC
   (2026). *ggplot2: Create Elegant Data Visualisations Using the Grammar of

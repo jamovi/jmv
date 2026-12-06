@@ -105,7 +105,7 @@ a cut-off.
 
 ### Additional Output
 
-**Post-Hoc Model Performance** gives **Modification indices** — the improvement
+**Post Hoc Model Performance** gives **Modification indices** — the improvement
 in χ² expected from freeing each fixed parameter, with a **Highlight values
 above** threshold. **Residuals observed correlation matrix** shows which item
 pairs the model reproduces badly, also with a highlight threshold.
@@ -142,7 +142,7 @@ The χ² exact fit test and the requested fit measures. Read them together: a
 model can clear the approximate thresholds while failing χ², which is common
 and usually acceptable in large samples.
 
-### Post-Hoc Model Performance
+### Post Hoc Model Performance
 
 Modification indices and correlation residuals, if requested. Use them to
 understand *where* a model fails, not as a list of changes to apply.
@@ -186,11 +186,13 @@ in response as exploratory.
   multi-informant sample. *Journal of Personality and Social Psychology,
   91*(6), 1138–1151.
 
-The model is fitted with lavaan, and the path diagram drawn with semPlot.
+The model is fitted with lavaan, and the path diagram drawn with ggplot2.
 
 - Rosseel, Y., Jorgensen, T. D., De Wilde, L., Oberski, D., Byrnes,  J.,
   Vanbrabant, L., Savalei, V., Merkle, E., Hallquist, M., Rhemtulla, M.,
   Katsikatsou, M., Barendse, M., Rockwood,  N., Scharf, F., Du,  H., Jamil,
   H., Classe,  F. (2025). *lavaan: Latent Variable Analysis* [R package].
-- Epskamp, S. (2026). *semPlot: Path Diagrams and Visual Analysis of Various
-  SEM Packages' Output* [R package].
+- Wickham, H., Chang, W., Henry, L., Pedersen, T. L., Takahashi, K., Wilke,
+  C., Woo, K., Yutani, H., Dunnington, D., van den Brand, T., & Posit, PBC
+  (2026). *ggplot2: Create Elegant Data Visualisations Using the Grammar of
+  Graphics* [R package].

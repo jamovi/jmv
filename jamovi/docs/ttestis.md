@@ -168,13 +168,10 @@ as well and compare it against Student's.
 - Kerby, D. S. (2014). The simple difference formula: An approach to teaching
   nonparametric correlation. *Comprehensive Psychology, 3*.
 
-Bayes factors are computed with BayesFactor, Levene's test with car, and the
-confidence interval for Cohen's d with psych.
+Bayes factors are computed with BayesFactor, and Levene's test with car.
 
 - Morey, R. D., Rouder, J. N., Jamil, T., Urbanek, S., Forner, K., & Ly, A.
   (2026). *BayesFactor: Computation of Bayes Factors for Common Designs* [R
   package].
 - Fox, J., Weisberg, S., & Price, B. (2026). *car: Companion to Applied
   Regression* [R package].
-- Revelle, W. (2026). *psych: Procedures for Psychological, Psychometric, and
-  Personality Research* [R package].

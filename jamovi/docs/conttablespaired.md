@@ -57,7 +57,7 @@ that frequency variable here. Otherwise leave it empty.
 - **χ²** — McNemar's test statistic.
 - **χ² continuity correction** — a more conservative version, for small numbers
   of discordant pairs.
-- **Log odds ratio exact** — an exact test, appropriate when the discordant
+- **Exact log odds ratio** — an exact test, appropriate when the discordant
   cells hold few cases and the χ² approximation cannot be trusted.
 
 ### Percentages
@@ -96,7 +96,7 @@ Put the before-measurement into **Rows** and the after-measurement into
 Tick **χ²** for McNemar's test. Read the two off-diagonal cells first: those
 are the people who changed their mind, and the test is asking whether the two
 directions of change are balanced. If only a handful of people changed, tick
-**Log odds ratio exact** rather than relying on the χ² approximation.
+**Exact log odds ratio** rather than relying on the χ² approximation.
 
 ## References
 

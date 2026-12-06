@@ -118,7 +118,7 @@ Comparisons between every pair of levels, made after seeing the results, with a
 correction for the number of comparisons. **Tukey** is the default and the
 standard choice for all-pairs comparisons; **Bonferroni** is conservative;
 **Holm** is uniformly more powerful than Bonferroni at the same guarantee;
-**Scheffe** is for unplanned comparisons more complex than pairs; **No
+**Scheffé** is for unplanned comparisons more complex than pairs; **No
 correction** should be reported as such.
 
 **Effect size** adds Cohen's d for each comparison, optionally with a
