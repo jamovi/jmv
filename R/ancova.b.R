@@ -77,7 +77,7 @@ ancovaClass <- R6::R6Class(
 
                 data <- private$.setContrasts(data)
 
-                formula <- jmvcore::constructFormula(dep, modelTerms)
+                formula <- jmvcore::composeFormula(dep, modelTerms)
                 formula <- stats::as.formula(formula)
 
                 model <- stats::aov(formula, data)
@@ -351,8 +351,12 @@ ancovaClass <- R6::R6Class(
             errSS <- r[errIndex,'Sum Sq']
             errDF <- r[errIndex,'Df']
             errMS <- errSS / errDF
+            # eta and omega squared divide by the sum of the table's rows; with
+            # type 2 or 3 sums of squares in an unbalanced design that is not
+            # the total SS of the data
             totalSS <- sum(r[['Sum Sq']], na.rm=TRUE)
-            modelSS <- totalSS - errSS
+            dep <- stats::model.response(stats::model.frame(self$model))
+            modelSS <- sum((dep - mean(dep))^2) - errSS
 
             decomposed <- decomposeTerms(rowNames)
 
@@ -1071,7 +1075,7 @@ ancovaClass <- R6::R6Class(
 
                     data <- private$.setContrasts(data)
 
-                    formula <- jmvcore::constructFormula(dep, modelTerms)
+                    formula <- jmvcore::composeFormula(dep, modelTerms)
                     formula <- stats::as.formula(formula)
 
                     private$.model <- stats::aov(formula, data)

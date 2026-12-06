@@ -198,3 +198,31 @@ testthat::test_that("Box's M keeps cells apart whose level names run together", 
     testthat::expect_equal(boxM$chi, 5.410, tolerance = 1e-3)
     testthat::expect_equal(boxM$p, 0.797, tolerance = 1e-3)
 })
+
+# Two dependent variables, a 3 x 2 design with unequal cells and a
+# covariate, used by the tests below
+#          x  y
+#     a    3  2
+#     b    4  3
+#     c    4  4
+mcData <- data.frame(
+    y1 = c(4.1, 5.3, 3.8, 6.0, 5.1, 7.2, 6.4, 5.9, 8.1, 7.0, 6.6, 8.8, 9.1, 7.7, 8.4, 6.9, 9.5, 10.2, 5.2, 7.4),
+    y2 = c(2.0, 2.9, 1.7, 3.1, 2.2, 2.8, 3.9, 3.0, 4.4, 2.6, 3.5, 4.1, 5.0, 3.3, 4.6, 2.9, 4.8, 5.6, 2.4, 3.8),
+    f = factor(c("a", "a", "a", "a", "b", "b", "b", "b", "b", "b", "c", "c", "c", "c", "c", "c", "c", "c", "a", "b")),
+    h = factor(c("x", "y", "x", "y", "x", "y", "x", "y", "x", "y", "x", "y", "x", "y", "x", "y", "x", "y", "x", "x")),
+    z = c(1.2, 2.0, 0.8, 2.5, 1.6, 3.1, 2.2, 1.9, 3.4, 2.7, 1.5, 3.0, 3.6, 2.1, 2.9, 1.1, 3.8, 4.2, 1.0, 2.4)
+)
+
+testthat::test_that("mancova: no Box's M when a cell has too few cases", {
+    # GIVEN f and h, whose cell a-y has 2 cases for 2 dependent variables
+    # WHEN Box's M is requested
+    r <- jmv::mancova(mcData, deps = c("y1", "y2"), factors = c("f", "h"), boxM = TRUE)
+    table <- r$assump$boxM
+
+    # THEN it is empty, as that cell's covariance matrix is singular
+    testthat::expect_true(is.nan(cellValue(table, 1, "chi")))
+    testthat::expect_true(is.nan(cellValue(table, 1, "p")))
+
+    # AND a footnote says why
+    testthat::expect_match(table$footnotes[1], "Too few observations")
+})

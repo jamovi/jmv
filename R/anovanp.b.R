@@ -227,26 +227,6 @@ anovaNPClass <- R6::R6Class(
 
 # the following is borrowed from NSM3, cited in the comparisons table
 
-#' @importFrom stats pnorm integrate
-pRangeNor<-function(x,k){
-    r<-function(x,n){
-        inner.int<-function(s){
-            exp(-s^2)*(pnorm(s+x/2)-pnorm(s-x/2))^(n-2)
-        }
-        return(n*(n-1)*exp(-x^2/4)/(2*pi)*integrate(inner.int,-Inf,Inf)$value)
-    }
-
-    approx.dens<-test.grid<-seq(0,10,.001)
-    test.grid<-round(test.grid,3)
-    for(i in 1:length(test.grid)){
-        approx.dens[i]<-r(test.grid[i],k)*.001
-    }
-    approx.dens=approx.dens/sum(approx.dens)
-
-    upper.tails<-rev(cumsum(rev(approx.dens)))
-    max(upper.tails[test.grid==round(x,3)], 0)
-}
-
 #' @importFrom stats complete.cases
 pSDCFlig<-function(x,g=NA,method=NA,n.mc=10000,n.g){
     outp<-list()
@@ -359,7 +339,7 @@ pSDCFlig<-function(x,g=NA,method=NA,n.mc=10000,n.g){
     }
     if(method=="Asymptotic"){
         for(j in 1:num.comp){
-            outp$p.val[j]<-pRangeNor(abs(outp$obs.stat[j]),n.g)
+            outp$p.val[j]<-stats::ptukey(abs(outp$obs.stat[j]),n.g,Inf,lower.tail=FALSE)
         }
     }
 
