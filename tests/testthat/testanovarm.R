@@ -1,3 +1,6 @@
+# still written for testthat's 2nd edition
+testthat::local_edition(2)
+
 testthat::context('anovarm')
 
 testthat::test_that('All options in the anovaRM work (sunny)', {
