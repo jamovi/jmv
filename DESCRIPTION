@@ -53,3 +53,4 @@ Suggests:
     carData,
     knitr,
     rmarkdown
+Config/testthat/edition: 3

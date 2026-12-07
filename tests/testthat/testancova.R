@@ -1,3 +1,6 @@
+# still written for testthat's 2nd edition
+testthat::local_edition(2)
+
 testthat::context('ancova')
 
 testthat::test_that('All basic options in the ancova work (sunny)', {
