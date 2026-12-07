@@ -10,3 +10,12 @@ cellValue <- function(table, row, col) {
         table$getCell(rowNo = row, col)
     unname(cell$value)
 }
+
+# Expects a results image to render: saving it as a PNG gives a non-empty
+# file.
+expectRenders <- function(image) {
+    path <- tempfile(fileext = ".png")
+    on.exit(unlink(path))
+    image$saveAs(path)
+    testthat::expect_gt(file.size(path), 0)
+}
