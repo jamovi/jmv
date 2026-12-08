@@ -4,7 +4,7 @@ testthat::local_edition(2)
 
 testthat::context('anova')
 
-data('ToothGrowth')
+data('ToothGrowth', envir=environment())
 
 testthat::test_that('All options in the ANOVA work (sunny)', {
     r <- jmv::ANOVA(
