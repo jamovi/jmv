@@ -56,7 +56,8 @@ that frequency variable here. Otherwise leave it empty.
 
 - **χ²** — McNemar's test statistic.
 - **χ² continuity correction** — a more conservative version, for small numbers
-  of discordant pairs.
+  of discordant pairs. It exists only for 2 × 2 tables; for larger ones the row
+  is left empty, with a footnote.
 - **Exact log odds ratio** — an exact test, appropriate when the discordant
   cells hold few cases and the χ² approximation cannot be trusted.
 

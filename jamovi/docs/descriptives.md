@@ -52,7 +52,8 @@ Most are self-explanatory, but a few are worth a note:
 
 Skewness and kurtosis are reported with their standard errors. A rough guide
 is that a value more than about twice its standard error is worth a second
-look — but always look at the histogram too.
+look — but always look at the histogram too. Skewness needs at least 3 values
+and kurtosis at least 4; with fewer, they are left empty.
 
 ### Outliers
 

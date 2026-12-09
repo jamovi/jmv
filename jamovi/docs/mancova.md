@@ -81,7 +81,8 @@ disagreement rather than picking the one that suits.
 ### Assumption Checks
 
 - **Box's M test** — tests equality of the covariance matrices across groups.
-  Read it with the caution above.
+  Read it with the caution above. Every group needs more cases than there are
+  dependent variables; otherwise the test is left empty, with a footnote.
 - **Shapiro-Wilk test** — tests multivariate normality.
 - **Q-Q plot** — a multivariate Q-Q plot; points close to the diagonal indicate
   multivariate normality.
