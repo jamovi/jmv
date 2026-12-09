@@ -41,7 +41,9 @@ jobs:
 
       - name: Install dev dependencies on Linux
         if: runner.os == 'Linux'
-        run: sudo apt install -y protobuf-compiler libprotobuf-dev libprotoc-dev
+        run: |
+          echo 'APT::Install-Recommends "false";' | sudo tee /etc/apt/apt.conf.d/99no-recommends
+          sudo apt install -y protobuf-compiler libprotobuf-dev libprotoc-dev
 
       - name: Install dev dependencies on macOS
         if: runner.os == 'macOS'
