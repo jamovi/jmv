@@ -593,7 +593,7 @@ anovaRMClass <- R6::R6Class(
         },
         .populateLeveneTable=function () {
 
-            if (length(self$options$rmCells) == 0)
+            if ( ! self$options$leveneTest || length(self$options$rmCells) == 0)
                 return()
 
             leveneTable <- self$results$assump$leveneTable
