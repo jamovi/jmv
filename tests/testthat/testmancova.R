@@ -88,8 +88,9 @@ testthat::test_that("mancova: no Box's M when a cell has too few cases", {
     testthat::expect_true(is.nan(cellValue(table, 1, "chi")))
     testthat::expect_true(is.nan(cellValue(table, 1, "p")))
 
-    # AND a footnote says why
-    testthat::expect_match(table$footnotes[1], "Too few observations")
+    # AND a footnote says why: each cell needs more cases than there are
+    # dependent variables, which 2 cases for 2 variables are not
+    testthat::expect_match(table$footnotes[1], "more observations than there are dependent variables", fixed = TRUE)
 })
 
 testthat::test_that("mancova: Shapiro-Wilk test of multivariate normality", {
