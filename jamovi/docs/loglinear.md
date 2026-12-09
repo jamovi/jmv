@@ -76,7 +76,7 @@ Deviance doubles as a diagnostic here: compare it against its degrees of
 freedom. Much larger means the model fits poorly or the counts are
 overdispersed.
 
-**Pseudo R²** offers McFadden's, Cox & Snell's, Nagelkerke's and Tjur's. None
+**Pseudo R²** offers McFadden's, Cox & Snell's and Nagelkerke's. None
 is a proportion of variance explained.
 
 ### Model Coefficients
