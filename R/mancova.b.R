@@ -161,7 +161,7 @@ mancovaClass <- R6::R6Class(
                     chiSq = NaN,
                     df = NaN,
                     p = NaN,
-                    warning = .("Too few observations to calculate statistic. Each (sub)group must have at least as many observations as there are dependent variables.")
+                    warning = .("Too few observations to calculate statistic. Each (sub)group must have more observations than there are dependent variables.")
                 ))
             }
 
