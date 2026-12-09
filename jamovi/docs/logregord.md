@@ -75,7 +75,7 @@ distinguishes it from the multinomial case.
 **Fit Measures** — **Deviance**, **AIC**, **BIC**, and an **Overall model
 test** against a model with no predictors.
 
-**Pseudo R²** offers McFadden's, Cox & Snell's, Nagelkerke's and Tjur's. None
+**Pseudo R²** offers McFadden's, Cox & Snell's and Nagelkerke's. None
 is a proportion of variance explained; McFadden's is the default, and its
 values run far lower than a linear R² — McFadden put .2–.4 as excellent fit,
 not the .7 a linear model might invite you to expect.
