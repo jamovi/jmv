@@ -97,9 +97,13 @@ on *any* variable in the analysis, so every test uses the same cases.
   otherwise — so a Student's d and a Welch's d in the same table are not
   directly comparable.
 
-  For Mann-Whitney U the effect size is the rank biserial correlation:
+  For Mann-Whitney U the effect size is the rank biserial correlation, with
+  U counted for the first group:
 
-  $$r_{rb} = 1 - \frac{2U}{n_1 n_2}$$
+  $$r_{rb} = \frac{2U}{n_1 n_2} - 1$$
+
+  It is positive when the first group tends to score higher, so it has the
+  same sign as the mean difference and Cohen's d.
 - **Descriptives** — group-wise N, mean, median, standard deviation and
   standard error.
 - **Descriptives plots** — the group means with confidence intervals.
