@@ -80,6 +80,8 @@ cfaClass <- R6::R6Class(
 
             syntax <- private$.lavaanify(FALSE)
             self$results$.setModelSyntax(syntax)
+
+            private$.sizePathDiagram()
         },
         .run = function() {
             if (private$.ready()) {
@@ -725,52 +727,46 @@ cfaClass <- R6::R6Class(
         #### Plot functions ----
         .preparePathDiagram = function() {
 
-            fit <- self$model
+            if ( ! self$options$pathDiagram)
+                return()
 
-            fit@ParTable$rhs <- jmvcore::fromB64(fit@ParTable$rhs)
-            fit@ParTable$lhs <- jmvcore::fromB64(fit@ParTable$lhs)
+            # the loadings and covariances as fitted, with decoded names
+            pt <- as.data.frame(lavaan::parTable(self$model))
+            pt$lhs <- jmvcore::fromB64(pt$lhs)
+            pt$rhs <- jmvcore::fromB64(pt$rhs)
+            loadings <- pt[pt$op == '=~', c('lhs', 'rhs')]
+            covs <- pt[pt$op == '~~' & pt$lhs != pt$rhs, c('lhs', 'rhs')]
+            rownames(loadings) <- rownames(covs) <- NULL
 
-            if (self$options$pathDiagram) {
-                semPlotModel <- try(semPlot::semPlotModel(fit))
-            } else {
-                semPlotModel <- NULL
-            }
-
-            image <- self$results$pathDiagram
-            image$setState(list(semPlotModel=semPlotModel))
-
+            self$results$pathDiagram$setState(list(loadings=loadings, covs=covs))
         },
-        .pathDiagram = function(image, theme, ...) {
+        .sizePathDiagram = function() {
+
+            if ( ! self$options$pathDiagram || ! private$.ready())
+                return()
+
+            # sized here rather than once the model is fitted, so the image
+            # doesn't jump from its default size: the layout only needs the
+            # names, which the options give (lavaan correlates all factors)
+            factors <- self$options$factors
+            labels <- vapply(factors, function(f) f$label, '')
+            loadings <- data.frame(
+                lhs=rep(labels, vapply(factors, function(f) length(f$vars), 0L)),
+                rhs=unlist(lapply(factors, function(f) f$vars)))
+            pairs <- if (length(labels) > 1) t(utils::combn(labels, 2)) else matrix(character(), 0, 2)
+            covs <- data.frame(
+                lhs=c(vapply(self$options$resCov, function(r) r$i1, ''), pairs[, 1]),
+                rhs=c(vapply(self$options$resCov, function(r) r$i2, ''), pairs[, 2]))
+
+            layout <- pathDiagramLayout(loadings, covs)
+            self$results$pathDiagram$setSize(layout$width, layout$height)
+        },
+        .pathDiagram = function(image, ggtheme, theme, ...) {
 
             if (is.null(image$state))
                 return(FALSE)
 
-            semPlotModel <- image$state$semPlotModel
-
-            vars <- unique(unlist(lapply(self$options$factors, function(x) x$vars)))
-            factors <- sapply(self$options$factors, function(x) x$label)
-
-            colors <- c(rep(theme$fill[1], length(vars)), rep(theme$fill[1], length(factors)))
-            edgeColor <- theme$color[1]
-
-            if (requireNamespace('semPlot', quietly = TRUE)) {
-
-                suppressWarnings({
-
-                    semPlot::semPaths(semPlotModel, intercepts = FALSE, residuals = FALSE, rotation = 4,
-                                      whatLabels = 'omit', mar = c(2,6,2,6), curve = .1, curvature = 30,
-                                      color = colors, edge.color = edgeColor, edge.width = 2,
-                                      bg = "transparent", sizeMan = 6,
-                                      sizeLat = 10, nCharNodes = 3, arrows = TRUE)
-
-                }) # suppressWarnings
-
-            } else {
-                # fails with the reason semPlot can't be loaded, without attaching it
-                loadNamespace('semPlot')
-            }
-
-            TRUE
+            plotPathDiagram(image$state$loadings, image$state$covs, ggtheme, theme)
         },
 
         #### Helper functions ----
