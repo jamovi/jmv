@@ -188,6 +188,21 @@ testthat::test_that("ANOVA: Levene's test", {
     testthat::expect_equal(cellValue(r$assump$homo, 1, "p"), 0.9465999, tolerance = 1e-6)
 })
 
+testthat::test_that("ANOVA: Levene's test compares every cell of a two-way design", {
+    # GIVEN a 2 x 2 design with unequal cell sizes
+    # WHEN Levene's test is requested
+    r <- jmv::ANOVA(twoWay, dep = "score", factors = c("a", "b"), homo = TRUE)
+
+    # THEN F is the one-way ANOVA F of the absolute residuals over the 4 cells
+    #   a1 b1: 1, 1 (mean 1); a1 b2: 1, 0, 1 (mean 2/3); a2 b1: 1, 0, 1 (mean 2/3)
+    #   a2 b2: 1.5, 0.5, 0.5, 1.5 (mean 1)
+    #   between SS 1/3 on 3 df, within SS 2/3 + 2/3 + 1 = 7/3 on 8 df
+    #   F = (1/3 / 3) / (7/3 / 8) = 0.3809524
+    testthat::expect_equal(cellValue(r$assump$homo, 1, "F"), 0.3809524, tolerance = 1e-6)
+    testthat::expect_equal(cellValue(r$assump$homo, 1, "df1"), 3)
+    testthat::expect_equal(cellValue(r$assump$homo, 1, "df2"), 8)
+})
+
 testthat::test_that("ANOVA: Shapiro-Wilk test of the residuals", {
     # GIVEN three groups of three, four and five
     # WHEN the normality test is requested
@@ -470,6 +485,16 @@ testthat::test_that("ANOVA: only the model terms chosen", {
     testthat::expect_equal(r$main$asDF$name, c("a", "b", "Residuals"))
 })
 
+testthat::test_that("ANOVA: a formula gives the same results as dep and factors", {
+    # GIVEN a 2 x 2 design
+    # WHEN the model is given as a formula, and as dep and factors
+    r <- jmv::ANOVA(formula = score ~ a + b + a:b, data = twoWay)
+    plain <- jmv::ANOVA(twoWay, dep = "score", factors = c("a", "b"))
+
+    # THEN the tables are the same
+    testthat::expect_equal(r$main$asDF, plain$main$asDF)
+})
+
 testthat::test_that("ANOVA: post hoc tests for an interaction compare every pair of cells", {
     # GIVEN a 2 x 2 design
     # WHEN post hoc tests are requested for a:b
@@ -479,7 +504,7 @@ testthat::test_that("ANOVA: post hoc tests for an interaction compare every pair
     testthat::expect_equal(nrow(r$postHoc[[1]]$asDF), 6)
 })
 
-testthat::test_that("ANOVA: post hoc Cohen's d follows the direction of reversed comparisons", {
+testthat::test_that("ANOVA: post hoc t, Cohen's d and its CI follow the direction of reversed comparisons", {
     # GIVEN a 2 x 2 design with cell means a1:b1 = 2, a1:b2 = 8, a2:b1 = 5, a2:b2 = 3
     # and a residual SD of 1
     data <- data.frame(
@@ -488,14 +513,28 @@ testthat::test_that("ANOVA: post hoc Cohen's d follows the direction of reversed
         y = c(1, 3, 2, 8, 7, 9, 5, 4, 6, 3, 2, 4)
     )
 
-    # WHEN Cohen's d is requested for the post hoc tests on the interaction
-    r <- jmv::ANOVA(data, dep = "y", factors = c("a", "b"), postHoc = list(c("a", "b")), postHocES = "d")
+    # WHEN Cohen's d and its CI are requested for the post hoc tests on the
+    # interaction
+    r <- jmv::ANOVA(
+        data, dep = "y", factors = c("a", "b"), postHoc = list(c("a", "b")),
+        postHocES = "d", postHocEsCi = TRUE
+    )
 
     # THEN the comparison shown as a1:b2 - a2:b1 has md 8 - 5 = 3 and d = 3 / 1
     table <- r$postHoc[[1]]$asDF
     row <- table[table$a1 == "a1" & table$b1 == "b2" & table$a2 == "a2" & table$b2 == "b1", ]
     testthat::expect_equal(row$md, 3)
     testthat::expect_equal(row$d, 3)
+
+    # AND t has the same sign
+    #   t = 3 / sqrt(1 * (1/3 + 1/3)) = 3.674235
+    testthat::expect_equal(row$t, 3.674235, tolerance = 1e-6)
+
+    # AND the CI is around 3, with its lower limit first
+    #   se(d) = sqrt(2/3 + 3^2 / (2 * 8)) = 1.108678
+    #   3 +/- qt(0.975, 8) * 1.108678
+    testthat::expect_equal(row$dlower, 0.4433842, tolerance = 1e-6)
+    testthat::expect_equal(row$dupper, 5.556616, tolerance = 1e-6)
 })
 
 # Data handling
@@ -556,6 +595,12 @@ testthat::test_that("ANOVA: names with spaces, symbols and other scripts", {
     testthat::expect_equal(r$contrasts[[1]]$asDF$est, plain$contrasts[[1]]$asDF$est)
     testthat::expect_equal(r$postHoc[[1]]$asDF$t, plain$postHoc[[1]]$asDF$t)
     testthat::expect_equal(r$emm[[1]]$emmTable$asDF$mean, plain$emm[[1]]$emmTable$asDF$mean)
+
+    # AND the marginal means are labelled with the original level names
+    table <- r$emm[[1]]$emmTable
+    labels <- function(var) sapply(1:4, function(i) cellValue(table, i, var))
+    testthat::expect_equal(labels("the gröup: a+b"), c("a1 月", "a2 (月)", "a1 月", "a2 (月)"))
+    testthat::expect_equal(labels("y^2 * ш"), c("b1 'ш'", "b1 'ш'", "b2, ш", "b2, ш"))
 })
 
 testthat::test_that("ANOVA: a backslash in a name", {
