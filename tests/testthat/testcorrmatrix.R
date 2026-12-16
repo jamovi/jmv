@@ -247,6 +247,69 @@ testthat::test_that("correlation matrix plot shows the same correlations as the 
     testthat::expect_equal(labels, c(expected("b", "a"), expected("c", "a"), expected("c", "b")))
 })
 
+testthat::test_that("correlation matrix plot leaves out Pearson's r for a text variable", {
+    # GIVEN a number and a text ordinal, which has ranks but no values
+    data <- data.frame(
+        a = c(1, 3, 2, 5, 4, 6),
+        t = factor(c("low", "mid", "low", "high", "mid", "high"), levels=c("low", "mid", "high"), ordered=TRUE)
+    )
+    theme <- jmvcore:::getGlobalTheme("default", "jmv")
+
+    # WHEN the plot is drawn with Pearson's r and Spearman's rho, and densities
+    o <- jmv:::corrMatrixOptions$new(vars=names(data), pearson=TRUE, spearman=TRUE,
+                                     plots=TRUE, plotStats=TRUE, plotDens=TRUE)
+    analysis <- jmv:::corrMatrixClass$new(options=o, data=data)
+    analysis$init()
+    analysis$run()
+    p <- analysis$.__enclos_env__$private$.plot(analysis$results$plot, theme$ggtheme, theme$theme)
+    labels <- unname(unlist(lapply(p$layers, function(l)
+        if (inherits(l$geom, "GeomText")) l$data$label)))
+
+    # THEN Pearson's r is a dash, as in the table, while rho is the table's
+    rho <- analysis$results$matrix$getCell(rowKey="t", "a[rho]")$value
+    testthat::expect_equal(gsub("[*]+", "", labels), paste0("r = \u2014\n\u03c1 = ", sprintf("%.2f", rho)))
+
+    # AND the plot draws without errors or warnings
+    testthat::expect_silent(ggplot2::ggplot_build(p))
+})
+
+testthat::test_that("correlation matrix plot shows Pearson's r when no correlation is ticked", {
+    # GIVEN two variables
+    data <- data.frame(a = 1:10, b = c(2, 1, 4, 3, 7, 2, 5, 9, 3, 6))
+    theme <- jmvcore:::getGlobalTheme("default", "jmv")
+
+    # WHEN the plot shows the correlations, with none ticked for the table
+    o <- jmv:::corrMatrixOptions$new(vars=names(data), pearson=FALSE, plots=TRUE, plotStats=TRUE)
+    analysis <- jmv:::corrMatrixClass$new(options=o, data=data)
+    analysis$init()
+    analysis$run()
+    p <- analysis$.__enclos_env__$private$.plot(analysis$results$plot, theme$ggtheme, theme$theme)
+    labels <- unname(unlist(lapply(p$layers, function(l)
+        if (inherits(l$geom, "GeomText")) l$data$label)))
+
+    # THEN it shows Pearson's r, computed for the plot
+    r <- stats::cor(data$a, data$b)
+    testthat::expect_equal(sub("[*]+$", "", labels), paste0("r = ", sprintf("%.2f", r)))
+})
+
+testthat::test_that("correlation matrix plot writes correlations with the decimal symbol", {
+    # GIVEN a decimal comma, as jamovi sets it for some languages
+    old <- options(OutDec=",")
+    on.exit(options(old))
+    data <- data.frame(a = 1:10, b = 1:10)
+    theme <- jmvcore:::getGlobalTheme("default", "jmv")
+    correlation <- function(row, col, method) c(r=-0.5, p=0.2)
+
+    # WHEN the plot is drawn
+    p <- jmv:::plotCorrMatrix(data, stats=TRUE, correlation=correlation,
+                              ggtheme=theme$ggtheme[[1]], theme=theme$theme)
+    labels <- unname(unlist(lapply(p$layers, function(l)
+        if (inherits(l$geom, "GeomText")) l$data$label)))
+
+    # THEN the correlation has a comma, as in the table
+    testthat::expect_equal(labels, "r = -0,50")
+})
+
 testthat::test_that("correlation matrix plot stars follow the hypothesis", {
     # GIVEN r = .55 for 10 cases: p = .099 two-sided, and .049 one-sided
     # for a positive correlation

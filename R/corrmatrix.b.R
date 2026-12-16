@@ -265,7 +265,7 @@ corrMatrixClass <- R6::R6Class(
         parts <- switch(self$options$hypothesis,
             pos=c(.('* p < .05, ** p < .01, *** p < .001, one-tailed'), .('H\u2090 is positive correlation')),
             neg=c(.('* p < .05, ** p < .01, *** p < .001, one-tailed'), .('H\u2090 is negative correlation')),
-            '* p < .05, ** p < .01, *** p < .001')
+            .('* p < .05, ** p < .01, *** p < .001'))
 
         # one line if it fits the plot's width (about 6 px a character),
         # otherwise a line for each part, wrapped if still too long
@@ -297,14 +297,20 @@ corrMatrixClass <- R6::R6Class(
         # every correlation that's ticked, or Pearson's when none is
         methods <- c('pearson', 'spearman', 'kendall')
         methods <- methods[c(self$options$pearson, self$options$spearman, self$options$kendall)]
-        if (length(methods) == 0)
+        fromTable <- length(methods) > 0
+        if ( ! fromTable)
             methods <- 'pearson'
 
         # the stars test the same hypothesis as the table
         alternative <- switch(self$options$hypothesis, pos='greater', neg='less', 'two.sided')
         caption <- private$.plotCaption()
 
-        data <- lapply(columns, function(column) jmvcore::toNumeric(self$data[[column]]))
+        # text variables have no values to plot, only ranks, so they're
+        # missing here (and Pearson's r a dash, as in the table)
+        data <- lapply(columns, function(column) {
+            x <- jmvcore::toNumeric(self$data[[column]])
+            if (is.numeric(x)) x else rep(NA_real_, length(x))
+        })
         names(data) <- columns
 
         # the drawing's size (as resized) less the room for the names and
@@ -313,13 +319,17 @@ corrMatrixClass <- R6::R6Class(
         height <- image$size$height - private$.plotBelow()
 
         # the table's correlations, rather than computing them again (Kendall's
-        # takes long for large data sets)
-        matrix <- self$results$matrix
-        keys <- c(pearson='r', spearman='rho', kendall='tau')
-        correlation <- function(row, col, method) {
-            key <- keys[[method]]
-            c(r=unname(matrix$getCell(rowKey=row, paste0(col, '[', key, ']'))$value),
-              p=unname(matrix$getCell(rowKey=row, paste0(col, '[', key, 'p]'))$value))
+        # takes long for large data sets); with none ticked, the table has
+        # none, so the plot computes Pearson's r itself
+        correlation <- NULL
+        if (fromTable) {
+            matrix <- self$results$matrix
+            keys <- c(pearson='r', spearman='rho', kendall='tau')
+            correlation <- function(row, col, method) {
+                key <- keys[[method]]
+                c(r=unname(matrix$getCell(rowKey=row, paste0(col, '[', key, ']'))$value),
+                  p=unname(matrix$getCell(rowKey=row, paste0(col, '[', key, 'p]'))$value))
+            }
         }
 
         p <- plotCorrMatrix(

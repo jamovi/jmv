@@ -50,7 +50,8 @@ plotCorrMatrix = function(data, methods='pearson', density=FALSE, stats=FALSE, a
         df$col <- factor(columns[j], levels=columns)
         df
     }
-    range01 <- function(x) range(x, na.rm=TRUE)
+    # a variable with no values (e.g. text) gets an arbitrary range
+    range01 <- function(x) if (all(is.na(x))) c(0, 1) else range(x, na.rm=TRUE)
 
     points <- bins <- lines <- dens <- labels <- blank <- used <- list()
     for (i in seq_len(nVars)) {
@@ -91,7 +92,8 @@ plotCorrMatrix = function(data, methods='pearson', density=FALSE, stats=FALSE, a
                         return(paste(symbols[[method]], '= \u2014'))
                     stars <- if (is.na(p) || p >= .05) '' else if (p < .001) '***' else if (p < .01) '**' else '*'
                     # (+ 0 turns a rounded -0 into 0)
-                    paste0(symbols[[method]], ' = ', sprintf('%.2f', round(r, 2) + 0), stars)
+                    value <- formatC(round(r, 2) + 0, format='f', digits=2, decimal.mark=getOption('OutDec'))
+                    paste0(symbols[[method]], ' = ', value, stars)
                 }, ''), collapse='\n')
                 labels[[length(labels) + 1]] <- panel(i, j, data.frame(
                     x=mean(xRange), y=mean(yRange), label=label))
