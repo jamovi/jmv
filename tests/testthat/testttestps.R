@@ -51,12 +51,12 @@ testthat::test_that("ttestPS: Wilcoxon W and its exact p without zeros or ties",
     testthat::expect_equal(cellValue(r$ttest, 1, "stat[wilc]"), 20)
 
     # AND p is the exact two-sided p
-    #   Reference: wilcox.test(c(5, 4.5, 5, 8.5, 5.5, 9), c(4, 5, 3, 6, 2.5, 5),
-    #   paired = TRUE) in R 4.6.0
-    testthat::expect_equal(cellValue(r$ttest, 1, "p[wilc]"), 0.0625, tolerance = 1e-6)
+    #   W is 20 or more, or 1 or less, in 4 of the 64 ways to give the
+    #   ranks signs
+    testthat::expect_equal(cellValue(r$ttest, 1, "p[wilc]"), 4 / 64)
 })
 
-testthat::test_that("ttestPS: Wilcoxon drops zero differences and uses the normal approximation", {
+testthat::test_that("ttestPS: Wilcoxon drops zero differences, with an exact p", {
     # GIVEN six pairs whose differences include a zero and ties
     # WHEN the Wilcoxon signed-rank test is run
     r <- jmv::ttestPS(withZero, pairs = prePostPair, students = FALSE, wilcoxon = TRUE)
@@ -65,11 +65,10 @@ testthat::test_that("ttestPS: Wilcoxon drops zero differences and uses the norma
     #   W = 13.5
     testthat::expect_equal(cellValue(r$ttest, 1, "stat[wilc]"), 13.5)
 
-    # AND p comes from the normal approximation, corrected for ties and
-    # continuity
-    #   Reference: wilcox.test(c(5, 3, 6, 4, 7), c(4, 4, 4, 2, 4), paired = TRUE,
-    #   exact = FALSE) in R 4.6.0
-    testthat::expect_equal(cellValue(r$ttest, 1, "p[wilc]"), 0.1344166, tolerance = 1e-6)
+    # AND p is exact, ties included: 6 of the 32 ways to give the five ranks
+    # signs are at least as far from the mean of 7.5
+    #   Reference: SPSS 31, exact two-sided .188
+    testthat::expect_equal(cellValue(r$ttest, 1, "p[wilc]"), 6 / 32)
 })
 
 testthat::test_that("ttestPS: one-sided Wilcoxon p", {
@@ -78,9 +77,8 @@ testthat::test_that("ttestPS: one-sided Wilcoxon p", {
     r <- jmv::ttestPS(prePost, pairs = prePostPair, students = FALSE, wilcoxon = TRUE, hypothesis = "oneGreater")
 
     # THEN p is the exact one-sided p, half the two-sided one
-    #   Reference: wilcox.test(c(5, 4.5, 5, 8.5, 5.5, 9), c(4, 5, 3, 6, 2.5, 5),
-    #   paired = TRUE, alternative = "greater") in R 4.6.0
-    testthat::expect_equal(cellValue(r$ttest, 1, "p[wilc]"), 0.03125, tolerance = 1e-6)
+    #   W is 20 or more in 2 of the 64 ways to give the ranks signs
+    testthat::expect_equal(cellValue(r$ttest, 1, "p[wilc]"), 2 / 64)
 })
 
 testthat::test_that("ttestPS: Bayes factor and its error", {
@@ -210,14 +208,29 @@ testthat::test_that("ttestPS: Hodges-Lehmann estimate and its confidence interva
     # WHEN the Wilcoxon test is run with the estimate and its CI
     r <- jmv::ttestPS(prePost, pairs = prePostPair, students = FALSE, wilcoxon = TRUE, meanDiff = TRUE, ci = TRUE)
 
-    # THEN the estimate is the median of the Walsh averages of the differences
-    #   Reference: wilcox.test(c(5, 4.5, 5, 8.5, 5.5, 9), c(4, 5, 3, 6, 2.5, 5),
-    #   paired = TRUE, conf.int = TRUE) in R 4.6.0
+    # THEN the estimate is the median of the 21 Walsh averages of the
+    # differences
     testthat::expect_equal(cellValue(r$ttest, 1, "md[wilc]"), 2, tolerance = 1e-6)
 
-    # AND its confidence interval matches R
+    # AND its interval runs from the smallest to the largest Walsh average, as
+    # P(W <= 0) = 1/64 is the last tail below .025
     testthat::expect_equal(cellValue(r$ttest, 1, "cil[wilc]"), -0.5, tolerance = 1e-6)
     testthat::expect_equal(cellValue(r$ttest, 1, "ciu[wilc]"), 4, tolerance = 1e-6)
+})
+
+testthat::test_that("ttestPS: Hodges-Lehmann estimate keeps the zero differences", {
+    # GIVEN six pairs whose differences include a zero and ties
+    # WHEN the Wilcoxon test is run with the estimate and its CI
+    r <- jmv::ttestPS(withZero, pairs = prePostPair, students = FALSE, wilcoxon = TRUE, meanDiff = TRUE, ci = TRUE)
+
+    # THEN the estimate is the median of the Walsh averages of all six
+    # differences, the zero included (SPSS 31; 1.5 without the zero)
+    testthat::expect_equal(cellValue(r$ttest, 1, "md[wilc]"), 1)
+
+    # AND its interval runs from the smallest to the largest Walsh average
+    #   (SPSS's -0.5 to 2.5 covers only 93.75%)
+    testthat::expect_equal(cellValue(r$ttest, 1, "cil[wilc]"), -1)
+    testthat::expect_equal(cellValue(r$ttest, 1, "ciu[wilc]"), 3)
 })
 
 testthat::test_that("ttestPS: the Hodges-Lehmann estimate has no standard error", {
@@ -352,6 +365,16 @@ testthat::test_that("ttestPS: variable names with spaces", {
 
 # Rejections and notices
 
+testthat::test_that("ttestPS: Wilcoxon footnote says the p-value is exact", {
+    # GIVEN six pairs
+    # WHEN the Wilcoxon signed-rank test is run
+    r <- jmv::ttestPS(prePost, pairs = prePostPair, students = FALSE, wilcoxon = TRUE)
+
+    # THEN p has a footnote saying it's exact
+    cell <- r$ttest$getCell(rowNo = 1, "p[wilc]")
+    testthat::expect_equal(unlist(cell$footnotes), "Exact p-value")
+})
+
 testthat::test_that("ttestPS: Wilcoxon footnote counts the zero differences", {
     # GIVEN six pairs whose differences include one zero
     # WHEN the Wilcoxon signed-rank test is run
@@ -422,6 +445,19 @@ testthat::test_that("ttestPS: Wilcoxon footnote when every difference is zero", 
     r <- jmv::ttestPS(data, pairs = prePostPair, students = FALSE, wilcoxon = TRUE)
 
     # THEN W is NaN, with a footnote
+    cell <- r$ttest$getCell(rowNo = 1, "stat[wilc]")
+    testthat::expect_true(is.nan(cell$value))
+    testthat::expect_equal(unlist(cell$footnotes), "All observations are tied")
+})
+
+testthat::test_that("ttestPS: Wilcoxon footnote when the only pair is tied", {
+    # GIVEN a single pair with the same value twice
+    data <- data.frame(pre = 5, post = 5)
+
+    # WHEN the Wilcoxon signed-rank test is run
+    r <- jmv::ttestPS(data, pairs = prePostPair, students = FALSE, wilcoxon = TRUE)
+
+    # THEN W is NaN, with a footnote, rather than a p from no information
     cell <- r$ttest$getCell(rowNo = 1, "stat[wilc]")
     testthat::expect_true(is.nan(cell$value))
     testthat::expect_equal(unlist(cell$footnotes), "All observations are tied")
