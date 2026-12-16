@@ -156,7 +156,7 @@ testthat::test_that('corrMatrix does not error on NaN p-values with flagging ena
     testthat::expect_true(is.na(as.numeric(corTable$getCell(rowKey="constant", "var 1[rho]")$value)))
 })
 
-testthat::test_that("correlation matrix plot shows the scatter plots, densities and correlations", {
+testthat::test_that("corrMatrix: plot shows the scatter plots, densities and correlations", {
     # GIVEN three variables
     data <- list(
         a = c(1, 2, 3, 4, 5, 6),
@@ -182,7 +182,7 @@ testthat::test_that("correlation matrix plot shows the scatter plots, densities 
     )
 })
 
-testthat::test_that("correlation matrix plot shows each correlation that is asked for", {
+testthat::test_that("corrMatrix: plot shows each correlation that is asked for", {
     # GIVEN two variables
     data <- list(a = c(1, 2, 3, 4, 5, 6), b = c(2, 1, 4, 3, 6, 5))
     theme <- jmvcore:::getGlobalTheme("default", "jmv")
@@ -201,7 +201,7 @@ testthat::test_that("correlation matrix plot shows each correlation that is aske
     )
 })
 
-testthat::test_that("correlation matrix plot shows the correlations it's given", {
+testthat::test_that("corrMatrix: plot shows the correlations it's given", {
     # GIVEN two variables, and correlations already computed for them
     data <- list(a = c(1, 2, 3, 4), b = c(2, 1, 4, 3))
     theme <- jmvcore:::getGlobalTheme("default", "jmv")
@@ -218,7 +218,7 @@ testthat::test_that("correlation matrix plot shows the correlations it's given",
     testthat::expect_equal(labels, "r = 0.50**\n\u03c4 = -0.25")
 })
 
-testthat::test_that("correlation matrix plot shows the same correlations as the table", {
+testthat::test_that("corrMatrix: plot shows the same correlations as the table", {
     # GIVEN three variables
     data <- data.frame(a = 1:10, b = c(2, 1, 4, 3, 7, 2, 5, 9, 3, 6), c = c(5, 3, 8, 1, 9, 2, 10, 4, 7, 6))
     theme <- jmvcore:::getGlobalTheme("default", "jmv")
@@ -247,7 +247,7 @@ testthat::test_that("correlation matrix plot shows the same correlations as the 
     testthat::expect_equal(labels, c(expected("b", "a"), expected("c", "a"), expected("c", "b")))
 })
 
-testthat::test_that("correlation matrix plot leaves out Pearson's r for a text variable", {
+testthat::test_that("corrMatrix: plot leaves out Pearson's r for a text variable", {
     # GIVEN a number and a text ordinal, which has ranks but no values
     data <- data.frame(
         a = c(1, 3, 2, 5, 4, 6),
@@ -273,7 +273,7 @@ testthat::test_that("correlation matrix plot leaves out Pearson's r for a text v
     testthat::expect_silent(ggplot2::ggplot_build(p))
 })
 
-testthat::test_that("correlation matrix plot shows Pearson's r when no correlation is ticked", {
+testthat::test_that("corrMatrix: plot shows Pearson's r when no correlation is ticked", {
     # GIVEN two variables
     data <- data.frame(a = 1:10, b = c(2, 1, 4, 3, 7, 2, 5, 9, 3, 6))
     theme <- jmvcore:::getGlobalTheme("default", "jmv")
@@ -292,7 +292,7 @@ testthat::test_that("correlation matrix plot shows Pearson's r when no correlati
     testthat::expect_equal(sub("[*]+$", "", labels), paste0("r = ", sprintf("%.2f", r)))
 })
 
-testthat::test_that("correlation matrix plot writes correlations with the decimal symbol", {
+testthat::test_that("corrMatrix: plot writes correlations with the decimal symbol", {
     # GIVEN a decimal comma, as jamovi sets it for some languages
     old <- options(OutDec=",")
     on.exit(options(old))
@@ -310,7 +310,7 @@ testthat::test_that("correlation matrix plot writes correlations with the decima
     testthat::expect_equal(labels, "r = -0,50")
 })
 
-testthat::test_that("correlation matrix plot stars follow the hypothesis", {
+testthat::test_that("corrMatrix: plot stars follow the hypothesis", {
     # GIVEN r = .55 for 10 cases: p = .099 two-sided, and .049 one-sided
     # for a positive correlation
     data <- list(a = 1:10, b = c(2, 1, 4, 3, 7, 2, 5, 9, 3, 6))
@@ -328,7 +328,7 @@ testthat::test_that("correlation matrix plot stars follow the hypothesis", {
     testthat::expect_equal(label("less"), "r = 0.55")
 })
 
-testthat::test_that("correlation matrix plot explains the stars, and for which hypothesis", {
+testthat::test_that("corrMatrix: plot explains the stars, and for which hypothesis", {
     # GIVEN four variables, so the caption breaks only between its parts
     data <- data.frame(a = 1:10, b = c(2, 1, 4, 3, 7, 2, 5, 9, 3, 6), c = 10:1, d = c(3, 1, 2, 5, 4, 7, 6, 9, 8, 10))
     theme <- jmvcore:::getGlobalTheme("default", "jmv")
@@ -358,7 +358,7 @@ testthat::test_that("correlation matrix plot explains the stars, and for which h
     testthat::expect_null(caption(plotStats=FALSE))
 })
 
-testthat::test_that("correlation matrix plot wraps the caption to fit a narrow plot", {
+testthat::test_that("corrMatrix: plot wraps the caption to fit a narrow plot", {
     # GIVEN three variables, so a plot about 360 px wide: too narrow for
     # the whole caption on one line
     data <- data.frame(a = 1:10, b = c(2, 1, 4, 3, 7, 2, 5, 9, 3, 6), c = 10:1)
@@ -382,7 +382,7 @@ testthat::test_that("correlation matrix plot wraps the caption to fit a narrow p
     testthat::expect_equal(image$.__enclos_env__$private$.heightB, 102)
 })
 
-testthat::test_that("correlation matrix plot sizes its text as the theme does", {
+testthat::test_that("corrMatrix: plot sizes its text as the theme does", {
     # GIVEN two variables and the default theme
     data <- list(a = c(1, 2, 3, 4), b = c(2, 1, 4, 3))
     theme <- jmvcore:::getGlobalTheme("default", "jmv")
@@ -402,7 +402,7 @@ testthat::test_that("correlation matrix plot sizes its text as the theme does", 
     testthat::expect_equal(size("plot.caption", built), size("plot.caption", ggtheme))
 })
 
-testthat::test_that("correlation matrix plot shortens names that don't fit their panel", {
+testthat::test_that("corrMatrix: plot shortens names that don't fit their panel", {
     # GIVEN a short name, a long one and one of several words
     data <- list(Openness = c(1, 2, 3, 4), Conscientiousness = c(2, 1, 4, 3), `tooth length in mm` = c(4, 2, 3, 1))
     theme <- jmvcore:::getGlobalTheme("default", "jmv")
@@ -424,7 +424,7 @@ testthat::test_that("correlation matrix plot shortens names that don't fit their
     testthat::expect_equal(labels(200), names(data))
 })
 
-testthat::test_that("correlation matrix plot fits row names to the panels' height", {
+testthat::test_that("corrMatrix: plot fits row names to the panels' height", {
     # GIVEN a long name
     data <- list(Openness = c(1, 2, 3, 4), Conscientiousness = c(2, 1, 4, 3))
     theme <- jmvcore:::getGlobalTheme("default", "jmv")
@@ -438,7 +438,7 @@ testthat::test_that("correlation matrix plot fits row names to the panels' heigh
     testthat::expect_match(labeller(data.frame(row="Conscientiousness"))[[1]], "\u2026$")
 })
 
-testthat::test_that("correlation matrix plot names the rows and columns instead of showing axis values", {
+testthat::test_that("corrMatrix: plot names the rows and columns instead of showing axis values", {
     # GIVEN three variables
     data <- list(a = c(1, 2, 3, 4), b = c(2, 1, 4, 3), c = c(4, 2, 3, 1))
     theme <- jmvcore:::getGlobalTheme("default", "jmv")
@@ -458,7 +458,7 @@ testthat::test_that("correlation matrix plot names the rows and columns instead 
     testthat::expect_s3_class(ggplot2::calc_element("axis.text.y", p$theme), "element_blank")
 })
 
-testthat::test_that("correlation matrix plot grows with the number of variables", {
+testthat::test_that("corrMatrix: plot grows with the number of variables", {
     # GIVEN four variables
     data <- data.frame(a = c(1, 2, 3, 4), b = c(2, 1, 4, 3), c = c(4, 2, 3, 1), d = c(1, 3, 2, 4))
 
@@ -476,7 +476,7 @@ testthat::test_that("correlation matrix plot grows with the number of variables"
     )
 })
 
-testthat::test_that("correlation matrix plot leaves room below for the caption", {
+testthat::test_that("corrMatrix: plot leaves room below for the caption", {
     # GIVEN four variables
     data <- data.frame(a = c(1, 2, 3, 4), b = c(2, 1, 4, 3), c = c(4, 2, 3, 1), d = c(1, 3, 2, 4))
 
@@ -490,7 +490,7 @@ testthat::test_that("correlation matrix plot leaves room below for the caption",
     testthat::expect_equal(image$.heightB, 85)
 })
 
-testthat::test_that("scatter plots draw cases at the same place once, with their count", {
+testthat::test_that("corrMatrix: scatter plots draw cases at the same place once, with their count", {
     # GIVEN six cases at four places
     x <- c(1, 1, 2, 3, 3, 3)
     y <- c(2, 2, 3, 3, 5, 5)
@@ -507,7 +507,7 @@ testthat::test_that("scatter plots draw cases at the same place once, with their
     testthat::expect_equal(c(s$line$y, s$line$yend), unname(b[1] + b[2] * c(1, 3)))
 })
 
-testthat::test_that("scatter plots with many distinct points are binned", {
+testthat::test_that("corrMatrix: scatter plots with many distinct points are binned", {
     # GIVEN 2000 cases at 2000 distinct places
     x <- seq_len(2000)
     y <- rev(seq_len(2000))
@@ -521,7 +521,7 @@ testthat::test_that("scatter plots with many distinct points are binned", {
     testthat::expect_equal(s$bins$n, rep(80, 25))
 })
 
-testthat::test_that("scatter plots of values in a small range are binned as finely", {
+testthat::test_that("corrMatrix: scatter plots of values in a small range are binned as finely", {
     # GIVEN 2000 cases at 2000 distinct places between 0 and 1
     x <- seq_len(2000) / 2000
     y <- rev(x)
@@ -534,7 +534,7 @@ testthat::test_that("scatter plots of values in a small range are binned as fine
     testthat::expect_equal(s$bins$n, rep(80, 25))
 })
 
-testthat::test_that("scatter plots of a constant variable get bins one unit wide", {
+testthat::test_that("corrMatrix: scatter plots of a constant variable get bins one unit wide", {
     # GIVEN 2000 distinct values of x, all with the same y
     x <- seq_len(2000)
     y <- rep(3, 2000)
