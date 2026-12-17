@@ -51,11 +51,13 @@ row in the results table. All of them are compared against the same test value.
   the evidence for *both* hypotheses. The **Prior** is the Cauchy scale
   parameter (default 0.707); larger values place more weight on large effects.
 - **Wilcoxon signed-rank** — does not assume normality, and tests the median
-  against the test value.
+  against the test value. Its p-value is exact when fewer than 50 scores
+  differ from the test value, ties included, and comes from the normal
+  approximation otherwise; a footnote on the p-value says which.
 
 Observations exactly equal to the test value contribute a difference of zero.
-These are dropped before the Wilcoxon test is computed, so its N can be smaller
-than that of the t-test on the same data.
+These are left out of the Wilcoxon test, so its N can be smaller than that of
+the t-test on the same data, but they are kept in its estimate and interval.
 
 ### Hypothesis
 
@@ -85,7 +87,9 @@ variable in the analysis, so every test uses the same cases.
 
 - **Mean difference** — how far the mean sits from the test value, optionally
   with a **Confidence interval**. In the units of your measurement, so usually
-  the most interpretable number in the output.
+  the most interpretable number in the output. For Wilcoxon it is the
+  Hodges-Lehmann estimate instead: the median of the averages of every pair of
+  differences from the test value.
 - **Effect size** — Cohen's d, the distance from the test value in standard
   deviations:
 

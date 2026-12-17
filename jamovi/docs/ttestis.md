@@ -59,6 +59,9 @@ ordinal, and it must have exactly two levels present in the data.
   sizes or spreads differ.
 - **Mann-Whitney U** — a rank-based test that does not assume normality. Note
   it tests whether the distributions differ, not whether the means do.
+  Its p-value is exact when both groups have fewer than 50 cases, ties
+  included, and comes from the normal approximation otherwise; a footnote on
+  the p-value says which.
 
 ### Hypothesis
 
@@ -76,7 +79,9 @@ on *any* variable in the analysis, so every test uses the same cases.
 ### Additional Statistics
 
 - **Mean difference** — the difference between the two group means, optionally
-  with a **Confidence interval**.
+  with a **Confidence interval**. For Mann-Whitney U it is the Hodges-Lehmann
+  estimate instead: the median of the differences between every pair of
+  cases, one from each group.
 - **Effect size** — Cohen's d, optionally with a confidence interval. The
   denominator **differs between the two tests**. For Student's it is the pooled
   standard deviation, weighted by group size:

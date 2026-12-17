@@ -116,33 +116,8 @@ ttestOneSClass <- R6::R6Class(
                     } else if (all(column == testValue)) {
                         res <- createError(.('All observations are tied'))
                     } else {
-                        # R >= 4.6 keeps zero-differences in the signed-rank statistic
-                        # regardless of the 'exact' argument, which shifts the statistic,
-                        # p-value and effect size. Drop zero-differences ourselves so jmv
-                        # always reports the classic Wilcoxon test, identical across R
-                        # versions. Exact inference is used only for small samples with no
-                        # zero-differences and no ties.
-                        nonzero <- column[column != testValue]
-                        useExact <- length(nonzero) < 50 &&
-                                    length(nonzero) == length(column) &&
-                                    ! any(duplicated(abs(nonzero - testValue)))
-
-                        res <- try(
-                            suppressWarnings(
-                                wilcox.test(
-                                    nonzero,
-                                    mu=testValue,
-                                    alternative=Ha,
-                                    paired=FALSE,
-                                    conf.int=TRUE,
-                                    conf.level=cl,
-                                    exact=useExact
-                                )
-                            ),
-                            silent=TRUE
-                        )
+                        res <- signedRankTest(column - testValue, alternative=Ha, confLevel=cl)
                     }
-
 
                     if ( ! isError(res)) {
                         # Zero-differences are dropped from the rank pool, so the rank-biserial
@@ -153,19 +128,25 @@ ttestOneSClass <- R6::R6Class(
                         totalRankSum <- (denom_n * (denom_n + 1)) / 2
                       
                         if (totalRankSum > 0)
-                            biSerial <- (2 * (res$statistic / totalRankSum)) - 1
+                            biSerial <- (2 * (res$w / totalRankSum)) - 1
                         else
                             biSerial <- NaN
 
                         ttest$setRow(rowNo=i, list(
-                            "stat[wilc]"=res$statistic,
-                            "p[wilc]"=res$p.value,
-                            "md[wilc]"=res$estimate - testValue,
-                            "cil[wilc]"=res$conf.int[1] - testValue,
-                            "ciu[wilc]"=res$conf.int[2] - testValue,
+                            "stat[wilc]"=res$w,
+                            "p[wilc]"=res$p,
+                            "md[wilc]"=res$estimate,
+                            "cil[wilc]"=res$cil,
+                            "ciu[wilc]"=res$ciu,
                             "es[wilc]"=biSerial,
                             "ciles[wilc]"='',
                             "ciues[wilc]"=''))
+
+                        if (res$exact)
+                            method <- .('Exact p-value')
+                        else
+                            method <- .('p-value from the normal approximation, corrected for ties and continuity')
+                        ttest$addFootnote(rowNo=i, 'p[wilc]', method)
                     } else {
                         ttest$setRow(rowNo=i, list(
                             "stat[wilc]"=NaN,
@@ -178,8 +159,6 @@ ttestOneSClass <- R6::R6Class(
                             "ciues[wilc]"=''))
 
                         message <- extractErrorMessage(res)
-                        if (message == 'cannot compute confidence interval when all observations are tied')
-                            message <- .('All observations are tied')
                         ttest$addFootnote(rowNo=i, 'stat[wilc]', message)
                     }
                 }
