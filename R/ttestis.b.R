@@ -237,67 +237,42 @@ ttestISClass <- R6::R6Class(
 
                         x <- dataTTest$dep[dataTTest$group == groupLevels[1]]
                         y <- dataTTest$dep[dataTTest$group == groupLevels[2]]
+                        x <- x[ ! is.na(x)]
+                        y <- y[ ! is.na(y)]
 
-                        if (self$options$hypothesis == 'oneGreater') {
-                            Ha1 <- "greater"
-                            Ha2 <- "less"
+                        if (length(x) == 0 || length(y) == 0) {
+                            res <- createError(.('One or both groups do not contain enough observations'))
                         }
-                        else if (self$options$hypothesis == 'twoGreater') {
-                            Ha1 <- "less"
-                            Ha2 <- "greater"
+                        else if (length(unique(c(x, y))) == 1) {
+                            res <- createError(.('All observations are tied'))
                         }
                         else {
-                            Ha1 <- "two.sided"
-                            Ha2 <- "two.sided"
-                        }
-
-                        res <- try(suppressWarnings(
-                            wilcox.test(
-                                x=x,
-                                y=y,
-                                alternative=Ha1,
-                                paired=FALSE,
-                                conf.int=TRUE,
-                                conf.level=confInt)
-                            ), silent=TRUE)
-
-                        res2 <- try(suppressWarnings(
-                            wilcox.test(
-                                x=y,
-                                y=x,
-                                alternative=Ha2,
-                                paired=FALSE,
-                                conf.int=TRUE,
-                                conf.level=confInt)
-                            ), silent=TRUE)
-
-                        if ( ! isError(res) && ! isError(res2)) {
-                            m1 <- res$statistic
-                            m2 <- res2$statistic
-                            mm <- res$estimate
-                            cil <- res$conf.int[1]
-                            ciu <- res$conf.int[2]
-
-                            if ( ! is.na(m1) && m2 < m1)
-                                res <- res2
-
-                            biSerial <- 2 * m1 / (n[1] * n[2]) - 1
+                            res <- rankSumTest(x, y, alternative=Ha, confLevel=confInt)
+                            nPairs <- length(x) * length(y)
+                            biSerial <- 2 * res$u / nPairs - 1
                         }
                     }
 
                     if ( ! isError(res)) {
 
+                        # U is reported as the smaller of the two groups' Us
                         ttestTable$setRow(rowKey=depName, list(
-                            "stat[mann]"=res$statistic,
-                            "df[mann]"=res$parameter,
-                            "p[mann]"=res$p.value,
-                            "md[mann]"=mm,
+                            "stat[mann]"=min(res$u, nPairs - res$u),
+                            "df[mann]"='',
+                            "p[mann]"=res$p,
+                            "md[mann]"=res$estimate,
                             "sed[mann]"='',
-                            "cil[mann]"=cil,
-                            "ciu[mann]"=ciu,
+                            "cil[mann]"=res$cil,
+                            "ciu[mann]"=res$ciu,
                             "es[mann]"=biSerial,
                             "ciles[mann]"='',
                             "ciues[mann]"=''))
+
+                        if (res$exact)
+                            method <- .('Exact p-value')
+                        else
+                            method <- .('p-value from the normal approximation, corrected for ties and continuity')
+                        ttestTable$addFootnote(rowKey=depName, 'p[mann]', method)
 
                     } else {
 
@@ -314,13 +289,6 @@ ttestISClass <- R6::R6Class(
                             "ciues[mann]"=''))
 
                         message <- extractErrorMessage(res)
-                        if (message == 'grouping factor must have exactly 2 levels')
-                            message <- .('One or both groups do not contain enough observations')
-                        else if (startsWith(message, 'not enough'))
-                            message <- .('One or both groups do not contain enough observations')
-                        else if (message == 'cannot compute confidence interval when all observations are tied')
-                            message <- .('All observations are tied')
-
                         ttestTable$addFootnote(rowKey=depName, 'stat[mann]', message)
                     }
                 }

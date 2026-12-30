@@ -69,7 +69,7 @@ ttestPSClass <- R6::R6Class(
                 dCI <- cohensDCI(d, n1=n, alpha=confIntES)
 
                 # t.test() gives NaN without an error for these, and
-                # wilcox.test() and ttestBF() fail with unclear messages
+                # ttestBF() fails with an unclear message
                 allTied <- n > 1 && all(column1 - column2 == 0, na.rm=TRUE)
                 hasInf <- any(is.infinite(column1)) || any(is.infinite(column2))
 
@@ -88,27 +88,14 @@ ttestPSClass <- R6::R6Class(
                 else {
                     stud <- try(t.test(column1, column2, paired=TRUE, conf.level=confInt, alternative=Ha), silent=TRUE)
 
-                    # R >= 4.6 keeps zero-differences in the signed-rank statistic regardless
-                    # of the 'exact' argument, which shifts the statistic, p-value and effect
-                    # size. Drop the zero-difference pairs ourselves so jmv always reports the
-                    # classic Wilcoxon test, identical across R versions. Exact inference is
-                    # used only for small samples with no zero-differences and no ties.
                     diffs <- column1 - column2
-                    keep <- ! is.na(diffs) & diffs != 0
-                    useExact <- sum(keep) < 50 &&
-                                sum(keep) == sum(! is.na(diffs)) &&
-                                ! any(duplicated(abs(diffs[keep])))
-                    wilc <- try(suppressWarnings(
-                        wilcox.test(
-                            column1[keep],
-                            column2[keep],
-                            alternative=Ha,
-                            paired=TRUE,
-                            conf.int=TRUE,
-                            conf.level=confInt,
-                            exact=useExact
-                        )
-                    ), silent=TRUE)
+                    diffs <- diffs[ ! is.na(diffs)]
+                    if (length(diffs) == 0)
+                        wilc <- createError(.('One or both variables contain no observations'))
+                    else if (all(diffs == 0))
+                        wilc <- createError(.('All observations are tied'))
+                    else
+                        wilc <- signedRankTest(diffs, alternative=Ha, confLevel=confInt)
                 }
 
                 if ( ! isError(stud)) {
@@ -157,21 +144,27 @@ ttestPSClass <- R6::R6Class(
 
                     totalRankSum <- (denom_n * (denom_n + 1)) / 2
                     if (totalRankSum > 0)
-                        biSerial <- (2 * (wilc$statistic / totalRankSum)) - 1
+                        biSerial <- (2 * (wilc$w / totalRankSum)) - 1
                     else
                         biSerial <- NaN
 
                     ttestTable$setRow(rowKey=pair, list(
-                        'stat[wilc]'=wilc$statistic,
-                        'df[wilc]'=wilc$parameter,
-                        'p[wilc]'=wilc$p.value,
+                        'stat[wilc]'=wilc$w,
+                        'df[wilc]'='',
+                        'p[wilc]'=wilc$p,
                         'md[wilc]'=wilc$estimate,
                         'sed[wilc]'='',
-                        'cil[wilc]'=wilc$conf.int[1],
-                        'ciu[wilc]'=wilc$conf.int[2],
+                        'cil[wilc]'=wilc$cil,
+                        'ciu[wilc]'=wilc$ciu,
                         'es[wilc]'=biSerial,
                         "ciles[wilc]"='',
                         "ciues[wilc]"=''))
+
+                    if (wilc$exact)
+                        method <- .('Exact p-value')
+                    else
+                        method <- .('p-value from the normal approximation, corrected for ties and continuity')
+                    ttestTable$addFootnote(rowKey=pair, 'p[wilc]', method)
 
                     if (nTies > 0) {
                         message <- jmvcore::format(.('{n} pair(s) of values were tied'), n=nTies)
@@ -193,15 +186,6 @@ ttestPSClass <- R6::R6Class(
                         "ciues[wilc]"=''))
 
                     message <- extractErrorMessage(wilc)
-                    if (startsWith(message, "not enough"))
-                        message <- .('One or both variables do not contain enough observations')
-                    else if (message == 'missing value where TRUE/FALSE needed')
-                        message <- .('One or both variables contain infinite values')
-                    else if (message == 'cannot compute confidence interval when all observations are tied')
-                        message <- .('All observations are tied')
-                    else if (message %in% c("'x' must be numeric", "'y' must be numeric"))
-                        message <- .('One or both variables contain no observations')
-
                     ttestTable$addFootnote(rowKey=pair, 'stat[wilc]', message)
                 }
 

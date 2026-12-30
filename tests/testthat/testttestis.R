@@ -66,11 +66,12 @@ testthat::test_that("ttestIS: Mann-Whitney U and its exact p without ties", {
     testthat::expect_equal(cellValue(r$ttest, "score", "stat[mann]"), 3)
 
     # AND p is the exact two-sided p
-    #   Reference: wilcox.test(c(4, 6.5, 9, 10), c(1.5, 2, 3, 5, 7)) in R 4.6.0
-    testthat::expect_equal(cellValue(r$ttest, "score", "p[mann]"), 0.1111111, tolerance = 1e-6)
+    #   U is 3 or less in 7 of the 126 ways to choose the 4 of a, so
+    #   p = 2 * 7 / 126
+    testthat::expect_equal(cellValue(r$ttest, "score", "p[mann]"), 14 / 126)
 })
 
-testthat::test_that("ttestIS: Mann-Whitney p with ties uses the normal approximation", {
+testthat::test_that("ttestIS: exact Mann-Whitney p with ties", {
     # GIVEN two groups of four and six, with three values in both
     # WHEN the Mann-Whitney U test is run
     r <- jmv::ttestIS(twoGroups, vars = "score", group = "group", students = FALSE, mann = TRUE)
@@ -79,10 +80,11 @@ testthat::test_that("ttestIS: Mann-Whitney p with ties uses the normal approxima
     #   U for a = 3 + 3.5 + 4.5 + 5.5 = 16.5, U for b = 24 - 16.5 = 7.5
     testthat::expect_equal(cellValue(r$ttest, "score", "stat[mann]"), 7.5)
 
-    # AND p comes from the normal approximation, corrected for ties and
-    # continuity
-    #   Reference: wilcox.test(c(2.5, 3, 4.5, 6), c(1, 1.5, 2, 3, 4.5, 6)) in R 4.6.0
-    testthat::expect_equal(cellValue(r$ttest, "score", "p[mann]"), 0.4, tolerance = 1e-6)
+    # AND p is exact, ties included: the share of the 210 ways to choose the
+    # 4 of a whose rank sum is at least as far from its mean as the observed
+    # one
+    #   Reference: SPSS 31, exact two-sided .371 (78 of 210)
+    testthat::expect_equal(cellValue(r$ttest, "score", "p[mann]"), 78 / 210)
 })
 
 testthat::test_that("ttestIS: one-sided Mann-Whitney p", {
@@ -91,9 +93,8 @@ testthat::test_that("ttestIS: one-sided Mann-Whitney p", {
     r <- jmv::ttestIS(noTies, vars = "score", group = "group", students = FALSE, mann = TRUE, hypothesis = "oneGreater")
 
     # THEN p is the exact one-sided p, half the two-sided one
-    #   Reference: wilcox.test(c(4, 6.5, 9, 10), c(1.5, 2, 3, 5, 7),
-    #   alternative = "greater") in R 4.6.0
-    testthat::expect_equal(cellValue(r$ttest, "score", "p[mann]"), 0.05555556, tolerance = 1e-6)
+    #   U for a is 17 or more in 7 of the 126 ways to choose the 4 of a
+    testthat::expect_equal(cellValue(r$ttest, "score", "p[mann]"), 7 / 126)
 })
 
 testthat::test_that("ttestIS: Bayes factor and its error", {
@@ -253,12 +254,12 @@ testthat::test_that("ttestIS: Hodges-Lehmann median difference and its confidenc
     # WHEN the Mann-Whitney U test is run with the median difference and its CI
     r <- jmv::ttestIS(twoGroups, vars = "score", group = "group", students = FALSE, mann = TRUE, meanDiff = TRUE, ci = TRUE)
 
-    # THEN the difference is the median of the differences a - b
-    #   Reference: wilcox.test(c(2.5, 3, 4.5, 6), c(1, 1.5, 2, 3, 4.5, 6),
-    #   conf.int = TRUE) in R 4.6.0
+    # THEN the difference is the median of the 24 differences a - b
+    #   Reference: SPSS 31
     testthat::expect_equal(cellValue(r$ttest, "score", "md[mann]"), 1.25, tolerance = 1e-6)
 
-    # AND its confidence interval matches R
+    # AND its interval runs from the 3rd to the 22nd ordered difference, as
+    # SPSS's does
     testthat::expect_equal(cellValue(r$ttest, "score", "cil[mann]"), -2, tolerance = 1e-6)
     testthat::expect_equal(cellValue(r$ttest, "score", "ciu[mann]"), 4, tolerance = 1e-6)
 })
@@ -496,6 +497,31 @@ testthat::test_that("ttestIS: Welch's footnote when a group has no observations"
     cell <- r$ttest$getCell(rowKey = "score", "stat[welc]")
     testthat::expect_true(is.nan(cell$value))
     testthat::expect_equal(unlist(cell$footnotes), "One or both groups do not contain enough observations")
+})
+
+testthat::test_that("ttestIS: Mann-Whitney footnote says the p-value is exact", {
+    # GIVEN two groups of four and five
+    # WHEN the Mann-Whitney U test is run
+    r <- jmv::ttestIS(noTies, vars = "score", group = "group", students = FALSE, mann = TRUE)
+
+    # THEN p has a footnote saying it's exact
+    cell <- r$ttest$getCell(rowKey = "score", "p[mann]")
+    testthat::expect_equal(unlist(cell$footnotes), "Exact p-value")
+})
+
+testthat::test_that("ttestIS: Mann-Whitney footnote names the normal approximation from 50 cases a group", {
+    # GIVEN two groups of 60
+    data <- data.frame(
+        score = c((0:59 * 7) %% 11, (0:59 * 5) %% 9),
+        group = factor(rep(c("a", "b"), each = 60))
+    )
+
+    # WHEN the Mann-Whitney U test is run
+    r <- jmv::ttestIS(data, vars = "score", group = "group", students = FALSE, mann = TRUE)
+
+    # THEN p has a footnote naming the normal approximation
+    cell <- r$ttest$getCell(rowKey = "score", "p[mann]")
+    testthat::expect_equal(unlist(cell$footnotes), "p-value from the normal approximation, corrected for ties and continuity")
 })
 
 testthat::test_that("ttestIS: Mann-Whitney footnote when a group has no observations", {

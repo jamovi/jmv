@@ -52,11 +52,12 @@ testthat::test_that("ttestOneS: Wilcoxon W and its exact p without zeros or ties
     testthat::expect_equal(cellValue(r$ttest, "score", "stat[wilc]"), 24)
 
     # AND p is the exact two-sided p
-    #   Reference: wilcox.test(c(4, 6.5, 8.5, 10, 2.5, 8, 9.5), mu = 5) in R 4.6.0
-    testthat::expect_equal(cellValue(r$ttest, "score", "p[wilc]"), 0.109375, tolerance = 1e-6)
+    #   W is 24 or more, or 4 or less, in 14 of the 128 ways to give the
+    #   ranks signs
+    testthat::expect_equal(cellValue(r$ttest, "score", "p[wilc]"), 14 / 128)
 })
 
-testthat::test_that("ttestOneS: Wilcoxon drops scores at the test value and uses the normal approximation", {
+testthat::test_that("ttestOneS: Wilcoxon drops scores at the test value, with an exact p", {
     # GIVEN six scores, one at 5, with ties
     # WHEN the Wilcoxon signed-rank test is run against 5
     r <- jmv::ttestOneS(withTies, vars = "score", testValue = 5, students = FALSE, wilcoxon = TRUE)
@@ -65,10 +66,10 @@ testthat::test_that("ttestOneS: Wilcoxon drops scores at the test value and uses
     #   W = 13.5
     testthat::expect_equal(cellValue(r$ttest, "score", "stat[wilc]"), 13.5)
 
-    # AND p comes from the normal approximation, corrected for ties and
-    # continuity
-    #   Reference: wilcox.test(c(6, 4, 7, 7, 8), mu = 5, exact = FALSE) in R 4.6.0
-    testthat::expect_equal(cellValue(r$ttest, "score", "p[wilc]"), 0.1344166, tolerance = 1e-6)
+    # AND p is exact, ties included: 6 of the 32 ways to give the five ranks
+    # signs are at least as far from the mean of 7.5
+    #   Reference: SPSS 31, exact two-sided .188
+    testthat::expect_equal(cellValue(r$ttest, "score", "p[wilc]"), 6 / 32)
 })
 
 testthat::test_that("ttestOneS: one-sided Wilcoxon p", {
@@ -77,9 +78,8 @@ testthat::test_that("ttestOneS: one-sided Wilcoxon p", {
     r <- jmv::ttestOneS(sevenScores, vars = "score", testValue = 5, students = FALSE, wilcoxon = TRUE, hypothesis = "gt")
 
     # THEN p is the exact one-sided p
-    #   Reference: wilcox.test(c(4, 6.5, 8.5, 10, 2.5, 8, 9.5), mu = 5,
-    #   alternative = "greater") in R 4.6.0
-    testthat::expect_equal(cellValue(r$ttest, "score", "p[wilc]"), 0.0546875, tolerance = 1e-6)
+    #   W is 24 or more in 7 of the 128 ways to give the ranks signs
+    testthat::expect_equal(cellValue(r$ttest, "score", "p[wilc]"), 7 / 128)
 })
 
 testthat::test_that("ttestOneS: Bayes factor and its error", {
@@ -201,14 +201,28 @@ testthat::test_that("ttestOneS: Hodges-Lehmann estimate and its confidence inter
     # WHEN the Wilcoxon test against 5 is run with the estimate and its CI
     r <- jmv::ttestOneS(sevenScores, vars = "score", testValue = 5, students = FALSE, wilcoxon = TRUE, meanDiff = TRUE, ci = TRUE)
 
-    # THEN the estimate is the pseudomedian minus 5
-    #   Reference: wilcox.test(c(4, 6.5, 8.5, 10, 2.5, 8, 9.5), mu = 5,
-    #   conf.int = TRUE) in R 4.6.0, minus 5
+    # THEN the estimate is the median of the 28 Walsh averages of the
+    # differences from 5
     testthat::expect_equal(cellValue(r$ttest, "score", "md[wilc]"), 2.125, tolerance = 1e-6)
 
-    # AND so is its confidence interval
+    # AND its interval runs from the 3rd to the 26th Walsh average, as
+    # P(W <= 2) = 3/128 is the last tail below .025
     testthat::expect_equal(cellValue(r$ttest, "score", "cil[wilc]"), -1, tolerance = 1e-6)
     testthat::expect_equal(cellValue(r$ttest, "score", "ciu[wilc]"), 4.5, tolerance = 1e-6)
+})
+
+testthat::test_that("ttestOneS: Hodges-Lehmann estimate keeps scores at the test value", {
+    # GIVEN six scores, one at 5, with ties
+    # WHEN the Wilcoxon test against 5 is run with the estimate and its CI
+    r <- jmv::ttestOneS(withTies, vars = "score", testValue = 5, students = FALSE, wilcoxon = TRUE, meanDiff = TRUE, ci = TRUE)
+
+    # THEN the estimate is the median of the Walsh averages of all six
+    # differences from 5, the zero included (SPSS 31)
+    testthat::expect_equal(cellValue(r$ttest, "score", "md[wilc]"), 1)
+
+    # AND its interval runs from the smallest to the largest Walsh average
+    testthat::expect_equal(cellValue(r$ttest, "score", "cil[wilc]"), -1)
+    testthat::expect_equal(cellValue(r$ttest, "score", "ciu[wilc]"), 3)
 })
 
 testthat::test_that("ttestOneS: rank-biserial correlation", {
@@ -336,6 +350,16 @@ testthat::test_that("ttestOneS: footnote for infinite values", {
     cell <- r$ttest$getCell(rowKey = "score", "stat[stud]")
     testthat::expect_true(is.nan(cell$value))
     testthat::expect_equal(unlist(cell$footnotes), "Variable contains infinite values")
+})
+
+testthat::test_that("ttestOneS: Wilcoxon footnote says the p-value is exact", {
+    # GIVEN seven scores
+    # WHEN the Wilcoxon signed-rank test is run against 5
+    r <- jmv::ttestOneS(sevenScores, vars = "score", testValue = 5, students = FALSE, wilcoxon = TRUE)
+
+    # THEN p has a footnote saying it's exact
+    cell <- r$ttest$getCell(rowKey = "score", "p[wilc]")
+    testthat::expect_equal(unlist(cell$footnotes), "Exact p-value")
 })
 
 testthat::test_that("ttestOneS: Wilcoxon footnote for infinite values", {
