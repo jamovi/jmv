@@ -176,8 +176,8 @@ sepal width will stand apart.
 
 - Horn, J. L. (1965). A rationale and test for the number of factors in factor
   analysis. *Psychometrika, 30*(2), 179–185.
-- Kaiser, H. F. (1974). An index of factorial simplicity. *Psychometrika,
-  39*(1), 31–36.
+- Kaiser, H. F., & Rice, J. (1974). Little Jiffy, Mark IV. *Educational and
+  Psychological Measurement, 34*(1), 111–117.
 
 Components, the KMO measure and Bartlett's test are computed with psych.
 
