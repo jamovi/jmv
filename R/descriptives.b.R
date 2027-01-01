@@ -716,18 +716,13 @@ descriptivesClass <- R6::R6Class(
                     next()
                 }
 
+                for (n in seq_len(extremeN))
+                    table$addRow(rowKey=paste(n), values=list(type=.("Highest"), place=n))
+
+                for (n in seq_len(extremeN))
+                    table$addRow(rowKey=paste(extremeN + n), values=list(type=.("Lowest"), place=n))
+
                 table$addFormat(rowNo=extremeN+1, col=1, Cell.BEGIN_GROUP)
-
-                iter <- 1
-                for (n in seq_len(extremeN)) {
-                    table$setRow(rowNo=iter, values=list(type=.("Highest"), place=n))
-                    iter <- iter + 1
-                }
-
-                for (n in seq_len(extremeN)) {
-                    table$setRow(rowNo=iter, values=list(type=.("Lowest"), place=n))
-                    iter <- iter + 1
-                }
             }
         },
         .initPlots = function() {

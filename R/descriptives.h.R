@@ -441,7 +441,6 @@ descriptivesResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Clas
                 template=jmvcore::Table$new(
                     options=options,
                     title="Extreme values of $key",
-                    rows="(extremeN * 2)",
                     columns=list(
                         list(
                             `name`="type", 
