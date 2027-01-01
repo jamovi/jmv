@@ -58,7 +58,6 @@ items:
       template:
           title: Extreme values of $key
           type: Table
-          rows: (extremeN * 2)
           columns:
             - name: type
               title: ''
